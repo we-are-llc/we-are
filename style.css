@@ -95,10 +95,104 @@ body {
 
 .footer {
   text-align: center;
-  padding: 2rem;
+  padding: 2rem 1rem;
   background: #111;
   color: #ccc;
   font-size: 0.9rem;
+}
+
+.footer-links {
+  margin: 0.75rem 0;
+}
+
+.footer-links a {
+  color: #ccc;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  color: #fff;
+  border-bottom-color: #9ad3e3;
+}
+
+.privacy-hero {
+  height: auto;
+  min-height: 180px;
+  padding: 3rem 1rem;
+}
+
+.privacy-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 3.5rem;
+  padding-bottom: 4.5rem;
+}
+
+.privacy-meta {
+  max-width: 800px;
+  margin-bottom: 2.5rem;
+  color: #555;
+}
+
+.privacy-meta p + p {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.privacy-content {
+  background: #fff;
+  border: 1px solid #e5e9ec;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(15, 32, 39, 0.06);
+  overflow: hidden;
+}
+
+.privacy-content section {
+  padding: 2rem;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.privacy-content section:last-child {
+  border-bottom: 0;
+}
+
+.privacy-content h2 {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
+  color: #203a43;
+}
+
+.privacy-content p,
+.privacy-content ul {
+  max-width: 850px;
+}
+
+.privacy-content ul {
+  margin: 0.75rem 0 0 1.25rem;
+}
+
+.privacy-content ol {
+  max-width: 850px;
+  margin: 0.75rem 0 0 1.25rem;
+  padding-left: 0.5rem;
+}
+
+.privacy-content a {
+  color: #056d86;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.privacy-contact {
+  max-width: 500px;
+  margin-top: 1.25rem;
+}
+
+.privacy-contact p {
+  margin-top: 0.35rem;
 }
 
 /* Animation */
@@ -122,10 +216,35 @@ img { max-width: 100%; height: auto; }
     padding: 4rem 1rem;
   }
   .hero h1 { font-size: 2rem; }
+  .privacy-hero {
+    min-height: 150px;
+    padding: 2.5rem 1rem;
+  }
+  .privacy-hero .hero-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .privacy-hero .hero-content span {
+    font-size: 1.35rem !important;
+    margin-left: 10px !important;
+  }
+  .privacy-hero .logo {
+    width: 40px;
+  }
   .section {
     padding: 3rem 5%;
   }
   .section h2 { font-size: 1.5rem; }
+  .privacy-section {
+    padding-top: 2.5rem;
+  }
+  .privacy-content section {
+    padding: 1.5rem 1.25rem;
+  }
+  .privacy-content h2 {
+    font-size: 1.2rem;
+  }
 
   /* テーブルを縦積みに */
   .company-table {
