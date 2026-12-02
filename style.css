@@ -212,8 +212,8 @@ img { max-width: 100%; height: auto; }
 /* 幅600px以下の端末向け調整 */
 @media (max-width: 600px) {
   .hero {
-    height: auto;          /* 100vhだと小さすぎる/大きすぎることがある */
-    padding: 4rem 1rem;
+    height: auto;
+    padding: 1rem;
   }
   .hero h1 { font-size: 2rem; }
   .privacy-hero {
@@ -233,7 +233,7 @@ img { max-width: 100%; height: auto; }
     width: 40px;
   }
   .section {
-    padding: 3rem 5%;
+    padding: 1.5rem 5%;
   }
   .section h2 { font-size: 1.5rem; }
   .privacy-section {
