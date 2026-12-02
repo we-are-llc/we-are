@@ -104,12 +104,6 @@ details.parents ul{padding-left:1.2em;margin:.4em 0}
 .modal.open{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .sheet h2{margin:0 0 12px;font-size:1.3rem;display:flex;justify-content:space-between;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.wbtn{background:var(--card);border-radius:16px;padding:10px 6px;box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.15rem;position:relative}
-.wbtn .e{font-size:2rem}
-.wbtn .del{position:absolute;top:2px;right:6px;font-size:1rem;color:var(--muted)}
-.custom{display:flex;gap:8px;margin:6px 0 16px}
-.custom input{flex:1;font-family:inherit;font-size:1.3rem;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;min-width:0}
 .setrow{margin:12px 0}
 .setrow .lbl{font-family:"BIZ UDPGothic","Yu Gothic",sans-serif;font-weight:bold;margin-bottom:6px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -155,8 +149,8 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
         <li><b>さいしょ／さいごのおと</b>：ことばから音を取り出す練習です（しりとりの土台）。</li>
         <li><b>いくつのおと</b>：ことばの音の数を数える練習です。</li>
       </ul>
-      <p>「っ」は無音の1拍、「ー」は前の音の母音で読み上げます。音声は端末の読み上げ機能を使うため、端末によっては1文字の読み方が不自然な場合があります。⚙️から速さや「ひと呼吸」の長さ、カタカナ表示を変えられます。「ことばをえらぶ」から好きなことばを追加できます。</p>
-      <p>入力したことばや設定はこの端末の中だけに保存され、<b>外部への送信はありません</b>。</p>
+      <p>「っ」は無音の1拍、「ー」は前の音の母音で読み上げます。音声は端末の読み上げ機能を使うため、端末によっては1文字の読み方が不自然な場合があります。⚙️から速さや「ひと呼吸」の長さ、カタカナ表示を変えられます。</p>
+      <p>設定はこの端末の中だけに保存され、<b>外部への送信はありません</b>。</p>
       <p>読み書きの発達について気になることがある場合は、専門機関にご相談ください。</p>
       <div class="share">
         <div class="share-ttl">このアプリをシェアする</div>
@@ -172,17 +166,6 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
     </details>
   </section>
 
-  <!-- よんでみよう -->
-  <section class="view" id="v-read">
-    <div class="pic" id="readPic"></div>
-    <div class="strip" id="readStrip"></div>
-    <button class="btn primary" id="readPlay">▶ きく</button>
-    <div class="row">
-      <button class="btn" id="readPrev">◀ まえ</button>
-      <button class="btn teal" id="readPick">ことばを えらぶ</button>
-      <button class="btn" id="readNext">つぎ ▶</button>
-    </div>
-  </section>
 
   <!-- さいしょ／さいご -->
   <section class="view" id="v-quiz">
@@ -227,19 +210,6 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
   </div>
 </div>
 
-<!-- ことばえらび -->
-<div class="modal" id="picker">
-  <div class="sheet">
-    <h2>ことばを えらぶ <button class="iconbtn" data-close="picker" aria-label="とじる">✕</button></h2>
-    <div class="note">ひらがな・カタカナで ことばを ついか できます（例：おとうさん、ゆうえんち）</div>
-    <div class="custom">
-      <input id="customInput" placeholder="ことばを いれる" maxlength="12" autocomplete="off">
-      <button class="btn teal" id="customAdd">ついか</button>
-    </div>
-    <div class="note" id="customErr" style="color:var(--ng)"></div>
-    <div class="grid" id="pickGrid"></div>
-  </div>
-</div>
 
 <!-- 設定 -->
 <div class="modal" id="settings">
@@ -260,7 +230,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
     <div class="setrow"><div class="lbl">よみあげ音声</div>
       <div class="note" id="voiceInfo"></div>
       <button class="btn" id="testVoice" style="margin-top:8px">🔊 ためしに きく</button></div>
-    <p class="note">設定と追加したことばは、この端末のブラウザ内にだけ保存されます。外部への送信はありません。</p>
+    <p class="note">設定は、この端末のブラウザ内にだけ保存されます。外部への送信はありません。</p>
   </div>
 </div>
 
@@ -316,16 +286,13 @@ function speakTextOf(mora, i){
 
 /* ---------- 設定・保存 ---------- */
 const settings = { rate:0.75, pause:900, kana:"hira" };
-let customWords = [];
 try { Object.assign(settings, JSON.parse(localStorage.getItem("kotonoha.settings") || "{}")); } catch(e){}
-try { customWords = JSON.parse(localStorage.getItem("kotonoha.custom") || "[]"); if(!Array.isArray(customWords)) customWords=[]; } catch(e){ customWords = []; }
 function save(){
   try {
     localStorage.setItem("kotonoha.settings", JSON.stringify(settings));
-    localStorage.setItem("kotonoha.custom", JSON.stringify(customWords));
   } catch(e){}
 }
-const allWords = () => [...customWords.map(w => [w,"✏️",null]), ...WORDS];
+const allWords = () => WORDS;
 // イラスト（SVG）があればSVG、なければ絵文字
 function picHTML(item){
   if (!item) return "";
@@ -470,6 +437,7 @@ async function karaoke(word, ctx = {}){
   const sp = $("#stagePic");
   sp.innerHTML = picHTML(findItem(word)); sp.className = "";
   await sleep(500);
+  if (ctx.intro){ await speak(ctx.intro, Math.min(1, settings.rate + .15)); if (id !== runId) return; await sleep(500); }
   const gap = Math.round(280 / settings.rate);
   for (let i = 0; i < mora.length; i++){
     if (id !== runId) return;
@@ -524,56 +492,16 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---------- よんでみよう ---------- */
+/* ---------- よんでみよう（選んだらすぐ開始・自動で次へ） ---------- */
 let readIdx = 0;
-function curRead(){ const l = allWords(); readIdx = (readIdx + l.length) % l.length; return l[readIdx]; }
-function renderRead(){
-  const item = curRead(), [w] = item;
-  $("#readPic").innerHTML = picHTML(item); bounce($("#readPic"));
-  renderStrip($("#readStrip"), splitMora(w));
+function playRead(intro){
+  readIdx = (readIdx + WORDS.length) % WORDS.length;
+  karaoke(WORDS[readIdx][0], { intro, auto: 3000, next: () => { readIdx++; playRead(); } });
 }
-function playRead(){
-  const [w] = curRead();
-  karaoke(w, { auto: 3000, next: () => { readIdx++; renderRead(); playRead(); } });
-}
-$("#readPlay").onclick = playRead;
-$("#readPic").onclick = playRead;
-$("#readPrev").onclick = () => { readIdx--; renderRead(); };
-$("#readNext").onclick = () => { readIdx++; renderRead(); };
-$("#readPick").onclick = () => { renderPicker(); $("#picker").classList.add("open"); };
-
-/* ---------- ことばえらび ---------- */
-function renderPicker(){
-  const g = $("#pickGrid"); g.innerHTML = "";
-  allWords().forEach(([w, e, id], i) => {
-    const b = document.createElement("button");
-    b.className = "wbtn";
-    b.innerHTML = `<span class="e">${picHTML([w, e, id])}</span><span>${disp(w)}</span>`;
-    b.onclick = () => { readIdx = i; renderRead(); $("#picker").classList.remove("open"); };
-    if (i < customWords.length){
-      const d = document.createElement("span");
-      d.className = "del"; d.textContent = "✕"; d.title = "けす";
-      d.onclick = ev => { ev.stopPropagation(); customWords.splice(i, 1); save(); readIdx = 0; renderPicker(); renderRead(); };
-      b.appendChild(d);
-    }
-    g.appendChild(b);
-  });
-}
-$("#customAdd").onclick = () => {
-  const inp = $("#customInput"), err = $("#customErr");
-  const raw = inp.value.trim().replace(/\s/g, "");
-  if (!/^[ぁ-ゖァ-ヶー]+$/.test(raw)){ err.textContent = "ひらがな か カタカナ で いれてね"; return; }
-  const w = toHira(raw);
-  if (/^[ぁぃぅぇぉゃゅょゎっー]/.test(w)){ err.textContent = "さいしょに「っ」「ー」や ちいさい もじは つかえません"; return; }
-  err.textContent = "";
-  customWords = [w, ...customWords.filter(x => x !== w)].slice(0, 40);
-  save(); inp.value = ""; readIdx = 0; renderPicker(); renderRead();
-};
-$("#customInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) $("#customAdd").click(); });
 
 /* ---------- モード開始時の声の案内（文字が読めない子向け） ---------- */
 const INTRO = {
-  read:  "よんでみよう！ オレンジの ボタンを おしたら、がめんを みながら、いっしょに こえに だしてみてね",
+  read:  "よんでみよう！ がめんを みながら、いっしょに こえに だしてみてね",
   first: "さいしょの おとは なにかな？ ことばを きいて、したの もじから えらんでね",
   last:  "さいごの おとは なにかな？ ことばを きいて、したの もじから えらんでね",
   count: "いくつの おとかな？ ことばを きいて、おとの かずだけ たいこを たたいてね"
@@ -690,7 +618,7 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   // 音声はユーザー操作から始める必要があるため、ここで初期化
   if (hasTTS) speechSynthesis.cancel();
   show(v);
-  if (v === "read"){ renderRead(); introThen(INTRO.read); }
+  if (v === "read"){ readIdx = Math.floor(Math.random() * WORDS.length); playRead(INTRO.read); }
   if (v === "quiz"){ quiz.type = b.dataset.q; quiz.stars = 0; newQuiz(INTRO[quiz.type]); }
   if (v === "count") newCount(INTRO.count);
 });
@@ -707,7 +635,6 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
   const k = b.parentElement.dataset.key;
   settings[k] = k === "kana" ? b.dataset.v : Number(b.dataset.v);
   save(); syncSeg();
-  if ($("#v-read").classList.contains("active")) renderRead();
 });
 $("#setBtn").onclick = () => { syncSeg(); updateVoiceInfo(); $("#settings").classList.add("open"); };
 $("#testVoice").onclick = () => { if (hasTTS) speechSynthesis.cancel(); speak("り・ん・ご", settings.rate); };
