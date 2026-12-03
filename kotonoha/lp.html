@@ -111,6 +111,15 @@ ol.refs li{margin-bottom:.6em;overflow-wrap:anywhere}
 .sh[hidden]{display:none}
 .share-msg{text-align:center;min-height:1.4em;font-size:.85rem;color:var(--a2)}
 
+.support{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:start}
+.support-fig{width:120px;height:120px}
+@media (max-width:600px){.support{grid-template-columns:minmax(0,1fr)}.support-fig{margin:0 auto;width:96px;height:96px}}
+ul.uses{list-style:none;padding:0;margin:8px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ul.uses li{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+ul.uses b{font-family:var(--kyo);font-weight:normal;font-size:1.15rem;color:var(--leafd)}
+ul.uses span{font-size:.92rem;line-height:1.6}
+@media (max-width:600px){ul.uses{grid-template-columns:minmax(0,1fr)}}
+.support-note{font-size:.9rem;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px 40px}
 footer a{color:inherit}
 
@@ -179,13 +188,13 @@ footer a{color:inherit}
 <section class="band" id="story">
   <div class="wrap">
     <p class="kicker">はじまりの話</p>
-    <h2>しりとりができなかった、<br>わが家の息子のこと</h2>
-    <p>息子にはひらがなの習得に遅れがあるように感じました。</p>
-    <p>文字の練習をしなかったわけではありません。カードも絵本も、一人目の子供のときと同じように用意しました。それでも次男には、ひらがなが「意味のない形」のままでした。</p>
+    <h2>しりとりができなかった、<br>わが家の次男のこと</h2>
+    <p>わが家には息子が二人います。長男は3歳のころには一人で絵本を読んでいました。ところが次男は、6歳になるまでひらがなが読めませんでした。</p>
+    <p>文字の練習をしなかったわけではありません。カードも絵本も、長男のときと同じように用意しました。それでも次男には、ひらがなが「意味のない形」のままでした。</p>
     <p>いま振り返ると、ひとつ気になる特徴がありました。<b>しりとりができなかった</b>のです。「りんご」の次は「ご」から始まることば、というルールが、どうしても伝わりませんでした。</p>
     <p class="quote">「この子は、文字ひとつが音ひとつを表している、ということが、まだつかめていないのかもしれない。」</p>
     <p>そう気づいたのは妻でした。大学の先生の講義を聞いて「音韻（おんいん）」について学ぶなかで、しりとりができないことと、ひらがなが読めないことは、同じ根っこにつながっていると知ったのです。</p>
-    <p>そこで、エンジニアである私は当時、手作りで小さなWebアプリを作りました。カラオケの字幕のように、ゆっくりした読み上げにあわせて「り」「ん」「ご」を1文字ずつ画面いっぱいに映し、ひと呼吸おいて「りんご」と文字と声を重ねて見せる。それだけの仕組みでした。</p>
+    <p>そこで、エンジニアである私は小さなWebアプリを作りました。カラオケの字幕のように、ゆっくりした読み上げにあわせて「り」「ん」「ご」を1文字ずつ画面いっぱいに映し、ひと呼吸おいて「りんご」と文字と声を重ねて見せる。それだけの仕組みでした。</p>
     <p>そのアプリのソースコードは、もう手元に残っていません。けれど、あのとき「文字と音を、一つずつ、同時に見せる」ことに手応えを感じた記憶は残っていました。同じように悩んでいる家庭が今もきっとある。そう思い、当時の仕組みをもとに、研究の知見を取り入れて作り直したのが「ことのは」です。</p>
     <p class="sign">ウィアー合同会社 代表</p>
   </div>
@@ -304,6 +313,35 @@ footer a{color:inherit}
   </div>
 </section>
 
+<section class="band alt" id="support">
+  <div class="wrap">
+    <p class="kicker">ご支援のお願い</p>
+    <h2>御志（おこころざし）、<br>受け付けています</h2>
+    <div class="support">
+      <svg class="support-fig" viewBox="0 0 120 120" aria-hidden="true">
+        <ellipse cx="60" cy="104" rx="40" ry="7" fill="#ead9c2"/>
+        <path d="M60 104V64" stroke="#4a3a32" stroke-width="7" stroke-linecap="round"/>
+        <path d="M60 104V64" stroke="#7cc576" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M60 72C44 70 30 56 32 38c16 0 30 12 28 34z" fill="#a5d6a7" stroke="#4a3a32" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M60 64C62 44 78 28 96 30c0 20-16 36-36 34z" fill="#7cc576" stroke="#4a3a32" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M86 18c-4-6-12-2-8 4l8 7 8-7c4-6-4-10-8-4z" fill="#ff8a8a" stroke="#4a3a32" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <p>ことのはは、無料・登録不要・広告なしで公開しています。必要としている家庭に、お金のことを気にせず届けたいからです。</p>
+        <p>そのぶん、サーバーやドメインの運用、イラストや機能の改善、新しい支援ツールの開発は、ウィアー合同会社の持ち出しで続けています。「役に立った」「応援したい」と感じていただけたら、御志（ご支援）をお寄せいただけるとうれしいです。</p>
+      </div>
+    </div>
+    <h3>いただいた御志の使いみち</h3>
+    <ul class="uses">
+      <li><b>運用</b><span>サーバー・ドメインなど、公開を続けるための費用</span></li>
+      <li><b>開発・改善</b><span>ことのはの改善や、新しいサービスの開発</span></li>
+      <li><b>研究</b><span>療育分野の調査・研究</span></li>
+    </ul>
+    <p class="support-note">金額はご自由に決めていただけます。お支払いは決済サービスStripeの画面で行われ、カード情報が当社に渡ることはありません。御志は、ことのはのほか「ひこばえ」など、we-re.netで公開しているサービス全体の運営に役立てます。</p>
+    <div class="cta"><a class="btn" href="https://we-re.net/support.html" target="_blank" rel="noopener">御志を届ける</a></div>
+  </div>
+</section>
+
 <section class="band green" style="text-align:center">
   <div class="wrap">
     <h2>まずは「りんご」から。</h2>
@@ -338,6 +376,7 @@ footer a{color:inherit}
 
 <footer>
   ことのは ／ 開発・運営：<a href="https://we-re.net" target="_blank" rel="noopener">ウィアー合同会社（We are, LLC）</a><br>
+  <a href="https://we-re.net/support.html" target="_blank" rel="noopener">ご支援（御志）</a> ／ <a href="https://we-re.net/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a> ／ <a href="https://we-re.net/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a><br>
   © 2026 We are, LLC
 </footer>
 
