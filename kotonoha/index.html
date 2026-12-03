@@ -119,6 +119,23 @@ details.parents ul{padding-left:1.2em;margin:.4em 0}
 .sh[hidden]{display:none}
 .share-note{min-height:1.4em;font-size:.85rem;color:var(--a2);margin-top:4px}
 footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* ---- ゲーム画面：タイトル・フッターを隠し、1画面（スクロールなし）に収める ---- */
+body:not([data-view=home]) header{position:fixed;top:0;right:0;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));z-index:5;background:none}
+body:not([data-view=home]) header h1,body:not([data-view=home]) .spacer,body:not([data-view=home]) footer{display:none}
+body:not([data-view=home]) main{padding:0 12px}
+#v-quiz.active,#v-count.active{height:100vh;height:100dvh;justify-content:space-evenly;gap:6px;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+#v-quiz .qtitle,#v-count .qtitle{padding:0 60px;text-align:center}
+#v-quiz .pic,#v-count .pic{font-size:min(38vw,24vh,180px)}
+#v-quiz .score{min-height:1.2em;font-size:1rem}
+#v-quiz .msg{min-height:1.3em;font-size:1rem;color:var(--muted)}
+#v-quiz .tile{font-size:clamp(1.3rem,min(6vw,4.5vh),2.4rem)}
+.choice{width:min(26vw,15vh,130px);height:min(26vw,15vh,130px);font-size:min(13vw,7.5vh,64px)}
+.drum{width:min(48vw,26vh,220px);height:min(48vw,26vh,220px);font-size:min(10vw,5.5vh,48px)}
+#v-count .dots{min-height:36px}
+#v-count .dot{width:34px;height:34px}
+.gamebar{flex-wrap:nowrap;gap:8px}
+.gamebar .btn{padding:12px 14px;font-size:clamp(.95rem,4.2vw,1.15rem);white-space:nowrap}
+.gamebar .btn.primary{font-size:clamp(1.05rem,4.8vw,1.3rem);padding:12px 18px}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;font-family:"BIZ UDPGothic","Yu Gothic",sans-serif}
 </style>
 </head>
@@ -182,13 +199,12 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
   <section class="view" id="v-count">
     <div class="qtitle">いくつの おと？</div>
     <div class="pic" id="countPic"></div>
-    <p class="hint">ことばを ゆっくり いいながら<br>おと 1つで 1かい たたこう</p>
     <div class="dots" id="countDots"></div>
     <button class="drum" id="countDrum" aria-label="たたく">とん</button>
-    <div class="row">
+    <div class="row gamebar">
       <button class="btn" id="countListen">🔊 きく</button>
       <button class="btn" id="countReset">やりなおし</button>
-      <button class="btn primary" id="countDone" style="font-size:1.2rem;padding:14px 26px">できた！</button>
+      <button class="btn primary" id="countDone">できた！</button>
     </div>
   </section>
 </main>
@@ -530,7 +546,7 @@ function newQuiz(intro){
   const mora = splitMora(w);
   const ti = quiz.type === "first" ? 0 : mora.length - 1;
   quiz.word = w; quiz.target = mora[ti]; quiz.firstTry = true;
-  $("#quizTitle").textContent = quiz.type === "first" ? "さいしょの おとは どれ？" : "さいごの おとは どれ？";
+  $("#quizTitle").textContent = quiz.type === "first" ? "さいしょの おとは？" : "さいごの おとは？";
   $("#quizScore").textContent = "⭐".repeat(quiz.stars % 10) + (quiz.stars >= 10 ? ` ×${quiz.stars}` : "");
   $("#quizPic").innerHTML = picHTML(item);
   renderStrip($("#quizStrip"), mora, { hidden:true, reveal:ti });
