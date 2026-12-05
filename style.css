@@ -339,3 +339,34 @@ img { max-width: 100%; height: auto; }
     transform:translate(0, 0) rotate(7deg);
   }
 }
+/* トップページ導入セクション */
+.intro h1 {
+  font-size: 2rem;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  color: #203a43;
+}
+.intro h2 {
+  font-size: 1.4rem;
+  margin: 2.5rem 0 1rem;
+}
+.intro p,
+.intro ul {
+  max-width: 800px;
+  margin-top: 1.5rem;
+}
+.intro ul {
+  list-style: none;
+}
+.intro li {
+  margin-bottom: 1rem;
+  padding-left: 1rem;
+  border-left: 4px solid #056d86;
+}
+.intro + .section {
+  padding-top: 0;
+}
+@media (max-width: 600px) {
+  .intro h1 { font-size: 1.5rem; }
+  .intro h2 { font-size: 1.2rem; }
+}
