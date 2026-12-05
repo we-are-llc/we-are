@@ -24,6 +24,8 @@ header h1 .logo{width:46px;height:46px;flex:none;animation:sway 3s ease-in-out i
 @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){header h1 .logo{animation:none}}
 .spacer{visibility:hidden}
+#bgmBtn.off{opacity:.45}
+body:not([data-view=home]) #bgmBtn{display:none}
 body[data-view=home] #homeBtn,body:not([data-view=home]) #setBtn{display:none}
 .iconbtn{font-size:1.6rem;width:52px;height:52px;border-radius:16px;background:var(--card);box-shadow:0 2px 0 var(--line)}
 main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:8px 16px 24px}
@@ -141,7 +143,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:8px 0 16px;f
 </head>
 <body data-view="home">
 <header>
-  <span class="iconbtn spacer" aria-hidden="true"></span>
+  <button class="iconbtn" id="bgmBtn" aria-label="BGM オン・オフ">🎵</button>
   <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#4a3a32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 58q6-12 16-20" fill="none"/><path d="M21 47C9 47 4 37 5 28c10 0 18 7 16 19z" fill="#a5d6a7"/><path d="M27 40C18 24 32 6 58 6c2 26-12 40-31 34z" fill="#7cc576"/></g><circle cx="39" cy="27" r="1.9" fill="#4a3a32"/><circle cx="48" cy="21" r="1.9" fill="#4a3a32"/><path d="M42 28q3 1 5-2" fill="none" stroke="#4a3a32" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="36" cy="31" rx="2.6" ry="1.6" fill="#ff9aa2" opacity=".7" transform="rotate(-30 36 31)"/><ellipse cx="51" cy="25" rx="2.6" ry="1.6" fill="#ff9aa2" opacity=".7" transform="rotate(-30 51 25)"/><path d="M44 12q5-2 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>ことのは</h1>
   <button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button>
   <button class="iconbtn" id="homeBtn" aria-label="ホームへ">🏠</button>
@@ -301,7 +303,7 @@ function speakTextOf(mora, i){
 }
 
 /* ---------- 設定・保存 ---------- */
-const settings = { rate:0.75, pause:900, kana:"hira" };
+const settings = { rate:0.75, pause:900, kana:"hira", bgm:true };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("kotonoha.settings") || "{}")); } catch(e){}
 function save(){
   try {
@@ -389,8 +391,29 @@ const pon  = () => tone([523], .1, "triangle");
 
 /* ---------- 共通UI ---------- */
 let runId = 0;
+/* ---------- 画面スリープ防止（よんでみよう再生中のみ） ---------- */
+// Screen Wake Lock API：動画再生中と同じように、画面が暗くなる・スリープするのを防ぐ
+let wakeLock = null, wantWake = false;
+async function lockScreen(){
+  wantWake = true;
+  if (!("wakeLock" in navigator) || wakeLock || document.visibilityState !== "visible") return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch(e){ wakeLock = null; }   // 非対応・省電力モード等では何もしない
+}
+function unlockScreen(){
+  wantWake = false;
+  if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+// 別アプリから戻ってきたとき、よんでみよう中なら取り直す（画面を離れると自動で解除されるため）
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && wantWake) lockScreen();
+});
+
 function stopAll(){
   runId++;
+  unlockScreen();
   const tm = document.getElementById("stageTimer"); if (tm) tm.classList.remove("run");
   if (hasTTS) speechSynthesis.cancel();
   $("#stage").classList.remove("open");
@@ -400,6 +423,7 @@ function show(v){
   document.querySelectorAll(".view").forEach(e => e.classList.toggle("active", e.id === "v-" + v));
   document.body.dataset.view = v;
   window.scrollTo(0,0);
+  if (v === "home") BGM.maybeStart(); else BGM.stop();
 }
 function renderStrip(el, mora, opt = {}){
   el.innerHTML = "";
@@ -634,7 +658,7 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   // 音声はユーザー操作から始める必要があるため、ここで初期化
   if (hasTTS) speechSynthesis.cancel();
   show(v);
-  if (v === "read"){ readIdx = Math.floor(Math.random() * WORDS.length); playRead(INTRO.read); }
+  if (v === "read"){ readIdx = Math.floor(Math.random() * WORDS.length); lockScreen(); playRead(INTRO.read); }
   if (v === "quiz"){ quiz.type = b.dataset.q; quiz.stars = 0; newQuiz(INTRO[quiz.type]); }
   if (v === "count") newCount(INTRO.count);
 });
@@ -676,6 +700,92 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
     catch(e){ m.textContent = url; }
   };
 }
+/* ---------- BGM（オリジナル曲をWeb Audioでその場で演奏。ホーム画面のみ） ---------- */
+const BGM = (() => {
+  const BPM = 96, E8 = 60 / BPM / 2, SWING = 0.16;   // 8分音符の長さ・はねる量
+  // メロディ（MIDI番号、nullは休符）8小節×8つの8分音符
+  const MEL = [
+    [76,null,79,null,76,74,72,null],[69,null,72,null,76,null,null,null],
+    [77,null,76,74,72,null,69,null],[67,null,69,71,74,null,null,null],
+    [76,76,79,null,81,null,79,null],[76,null,72,null,69,null,72,null],
+    [77,null,81,null,79,null,74,null],[72,null,null,null,67,null,72,null]
+  ];
+  // コード（小節ごと、前半・後半）
+  const C=[48,52,55], Am=[45,48,52], F=[41,45,48], G=[43,47,50];
+  const CH = [[C,C],[Am,Am],[F,F],[G,G],[C,C],[Am,Am],[F,G],[C,C]];
+  const f = m => 440 * Math.pow(2, (m - 69) / 12);
+  let ctx = null, master = null, timer = null, step = 0, nextT = 0, playing = false, noise = null;
+
+  function voice(t, m, type, vol, dec, dest){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f(m);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+    o.connect(g).connect(dest || master); o.start(t); o.stop(t + dec + 0.05);
+  }
+  function marimba(t, m){ voice(t, m, "sine", 0.5, 0.55); voice(t, m + 24, "sine", 0.08, 0.12); }
+  function shaker(t, vol){
+    if (!noise){
+      noise = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; hp.type = "highpass"; hp.frequency.value = 6000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    s.connect(hp).connect(g).connect(master); s.start(t);
+  }
+  function schedule(i, t){
+    const bar = Math.floor(i / 8) % 8, pos = i % 8;
+    const tt = t + (pos % 2 ? E8 * SWING : 0);           // 裏拍を少し遅らせて「のんき」に
+    const m = MEL[bar][pos]; if (m) marimba(tt, m);
+    const chord = CH[bar][pos < 4 ? 0 : 1];
+    if (pos === 0 || pos === 4) voice(t, chord[0] - 12, "triangle", 0.45, 0.4);          // ベース
+    if (pos === 2 || pos === 6) chord.forEach(n => voice(t, n + 12, "triangle", 0.07, 0.22)); // 伴奏
+    if (pos % 2) shaker(tt, 0.05);
+  }
+  function tick(){
+    while (nextT < ctx.currentTime + 0.12){ schedule(step, nextT); step++; nextT += E8; }
+  }
+  function start(){
+    if (playing) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 1.2);  // ふわっと始める
+      step = 0; nextT = ctx.currentTime + 0.05; playing = true;
+      timer = setInterval(tick, 25); tick();
+    } catch(e){ playing = false; }
+  }
+  function stop(){
+    if (!playing) return;
+    playing = false; clearInterval(timer);
+    const m = master, t = ctx.currentTime;
+    try { m.gain.cancelScheduledValues(t); m.gain.setValueAtTime(m.gain.value, t); m.gain.linearRampToValueAtTime(0, t + 0.3); setTimeout(() => m.disconnect(), 400); } catch(e){}
+  }
+  let unlocked = false;
+  function maybeStart(){
+    if (settings.bgm && unlocked && document.body.dataset.view === "home" && document.visibilityState === "visible") start();
+  }
+  // ブラウザの決まりで、最初のタップまでは音を出せない
+  document.addEventListener("pointerdown", e => {
+    if (unlocked) return;
+    unlocked = true;
+    if (!e.target.closest("[data-go], #setBtn, #bgmBtn")) maybeStart();
+  }, true);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") maybeStart(); else stop(); });
+  return { start, stop, maybeStart, get playing(){ return playing; } };
+})();
+const bgmBtn = $("#bgmBtn");
+function syncBgmBtn(){ bgmBtn.textContent = settings.bgm ? "🎵" : "🔇"; bgmBtn.classList.toggle("off", !settings.bgm); }
+bgmBtn.onclick = () => {
+  settings.bgm = !settings.bgm; save(); syncBgmBtn();
+  if (settings.bgm) BGM.maybeStart(); else BGM.stop();
+};
+syncBgmBtn();
+
 updateVoiceInfo();
 })();
 </script>
