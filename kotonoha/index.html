@@ -540,7 +540,7 @@ async function karaoke(word, ctx = {}){
   if (ctx.message){ const t = document.createElement("div"); t.className = "msgtxt"; t.textContent = ctx.message; sMsg.appendChild(t); }
   if (ctx.say){ await sleep(300); if (id !== runId) return; await speak(ctx.say, Math.min(1, settings.rate + .15)); if (id !== runId) return; }
   if (ctx.auto){
-    // よんでみよう：ボタン操作なしで、少し待って自動で次のことばへ
+    // よんでみよう・さいしょ／さいごのおと：ボタン操作なしで、少し待って自動で次へ
     const tm = $("#stageTimer"), bar = tm.querySelector("i");
     bar.style.transition = "none"; bar.style.width = "100%";
     tm.classList.add("run"); void bar.offsetWidth;
@@ -634,8 +634,8 @@ async function answer(btn, m){
       good: true,
       message: `${pos}は「${disp(quiz.target)}」だね！`,
       say: `${pos}の おとは、${quiz.target}、だね`,
-      next: newQuiz,
-      onClose: newQuiz
+      auto: 3000,          // 答え合わせのあと、3秒で自動的に次の問題へ
+      next: () => { $("#stage").classList.remove("open"); newQuiz(); }
     });
   } else {
     quiz.firstTry = false;
