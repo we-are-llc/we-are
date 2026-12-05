@@ -54,6 +54,17 @@
   .support h2 { text-align: left; }
   .support p { text-align: left; }
   .button-wrap { display: flex; justify-content: center; margin: 24px 0 8px; }
+  .qr-wrap { margin: 16px 0 24px; }
+  .support .qr-divider {
+    display: flex; align-items: center; gap: 12px;
+    text-align: center; color: var(--muted); font-size: .85rem;
+    margin: 0 auto 12px; max-width: 320px;
+  }
+  .qr-divider::before, .qr-divider::after {
+    content: ""; flex: 1; border-top: 1px solid var(--line);
+  }
+  .support .qr-lead { text-align: center; font-size: .9rem; color: var(--muted); }
+  .qr-wrap img { display: block; margin: 0 auto; width: 180px; height: auto; }
   .note { font-size: .85rem; color: var(--muted); }
   .thanks { text-align: center; font-size: 1.05rem; margin-top: 32px; }
   a { color: var(--accent-dark); }
@@ -134,6 +145,12 @@
         publishable-key="pk_live_51UiOVYHNJlyJ3ZdHyxQXQHe4iiXxEL0GVOf02ZShu080ocZGBZSNzdl2OlWr6yMVPKKPBksBpor9WmiNxrWP3rGi00vRH0wq1b"
       >
       </stripe-buy-button>
+    </div>
+
+    <div class="qr-wrap">
+      <p class="qr-divider"><span>または</span></p>
+      <p class="qr-lead">スマートフォンのカメラでQRコードを読み取って、お支払いいただくこともできます。</p>
+      <img src="image/qr_fZu8wPbAybR154HgOM8k800.png" alt="Stripe決済ページへのQRコード（読み取って支払う）" width="180" height="216" loading="lazy">
     </div>
 
     <p class="note">
