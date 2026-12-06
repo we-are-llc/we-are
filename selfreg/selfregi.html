@@ -97,9 +97,9 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
     <div class="last" id="last"><div class="pic">📦</div><div class="ln">まだ なにも ないよ</div></div>
     <div class="tot"><span>ごうけい</span><b id="total">0</b><span>えん</span></div>
     <div class="tools">
-      <button class="btn yellow" id="btnCam">📷 カメラ</button>
-      <button class="btn yellow" id="btnKey">🔢 ばんごう</button>
-      <button class="btn yellow" id="btnDemo">🍎 おためし</button>
+      <button class="btn yellow" id="btnCam"><span class="ic">📷</span>カメラ</button>
+      <button class="btn yellow" id="btnKey"><span class="ic">🔢</span>ばんごう</button>
+      <button class="btn yellow" id="btnDemo"><span class="ic">🍎</span>おためし</button>
       <button class="btn gray" id="btnCancel">やめる</button>
     </div>
     <button class="btn" style="font-size:30px;padding:20px" id="btnCheckout" disabled>おかいけいへ すすむ ▶</button>
@@ -264,6 +264,73 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
   </div>
 </div>
 
+<!-- スマホ・小さい画面 -->
+<style>
+header .shop,header .mode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools .btn{white-space:nowrap}
+@media (max-width:600px){
+  body{font-size:16px}
+  header{height:52px;padding:0 12px;gap:8px}
+  header .shop{font-size:18px;flex:1;min-width:0}
+  header .mode{font-size:13px;padding:3px 10px;flex:none}
+  #gear{width:40px;height:40px;font-size:22px;flex:none}
+  .screen{top:52px;padding:10px}
+  .center{gap:18px}
+  .hello{font-size:32px}
+  .q{font-size:24px}
+  .big{font-size:24px;padding:18px 28px;box-shadow:0 6px 0 var(--gd)}
+  .btn{font-size:17px;padding:12px 14px;border-radius:14px}
+  .hint{font-size:15px}
+  /* よみとり */
+  #s-scan{gap:8px}
+  .list h2{font-size:17px;padding:8px 12px}
+  .it{gap:8px;padding:6px 2px}
+  .thumb{width:46px;height:46px;font-size:28px;border-radius:10px}
+  .it .nm{font-size:15px}
+  .it .qt{font-size:14px}
+  .it .pr{font-size:17px;min-width:64px}
+  .it .del{width:36px;height:36px;font-size:18px}
+  .side{flex:none;gap:8px}
+  .msg{font-size:15px;padding:8px;border-radius:12px}
+  .tot{padding:6px 14px;border-radius:12px}
+  .tot b{font-size:34px}
+  .tot span{font-size:15px}
+  .tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px}
+  .tools .btn{font-size:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+  .tools .btn .ic{font-size:24px}
+  #btnCam{font-size:17px}
+  #btnCam .ic{font-size:30px}
+  #btnCheckout{font-size:20px!important;padding:14px!important}
+  /* しはらい */
+  #s-pay{gap:8px}
+  .paytop{gap:6px}
+  .box{padding:6px 4px;border-radius:12px}
+  .box .l{font-size:12px}
+  .box .v{font-size:22px}
+  #hint{padding:6px 8px!important;gap:6px!important}
+  #hint b,#hint span{font-size:15px!important}
+  .tray{min-height:80px;padding:6px;gap:4px}
+  .tray:empty::before{font-size:15px;padding:0 10px;text-align:center}
+  .wallet{padding:8px 4px;gap:6px 4px;border-radius:16px}
+  .wtitle{font-size:14px}
+  .slot{min-width:0;min-height:0}
+  .badge{font-size:12px;padding:1px 6px;top:-8px;right:-6px}
+  .payact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .payact .btn{font-size:16px;padding:12px 6px}
+  #btnPay{grid-column:1/-1;font-size:22px;padding:14px}
+  /* おつり */
+  .chg{padding:10px;gap:6px}
+  /* カメラ */
+  .camwrap{height:46vh;border-width:4px}
+  #camMsg{font-size:16px}
+  #camLast{font-size:15px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  header{height:46px}.screen{top:46px;padding:8px}
+  .hello{font-size:30px}.big{font-size:22px;padding:12px 26px}.center{gap:10px}
+  .box .v{font-size:22px}.tot b{font-size:30px}
+}
+</style>
 <style>
 #printSheet{display:none}
 @media print{
@@ -310,7 +377,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.7.0 (2026-12-06)';
+var APP_VERSION='v1.8.0 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -555,9 +622,10 @@ var COIN_SPEC={ /* 直径mm, ふち, なか, こい色, もじ色, ギザ */
   5:  [22.0,'#f3e2a0','#c8a43e','#8a6a14','#6b5413',0],
   1:  [20.0,'#ffffff','#cfd2d6','#9a9ea3','#6d7177',0]};
 var svgId=0;
+function MS(){var w=Math.min(window.innerWidth,window.innerHeight*1.6);return w<420?0.62:w<600?0.75:1;}
 function petals(cx,cy,r,col){var p='';for(var i=0;i<5;i++){var a=(i*72-90)*Math.PI/180;p+='<ellipse cx="'+(cx+Math.cos(a)*r*.55).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*.55).toFixed(1)+'" rx="'+(r*.42).toFixed(1)+'" ry="'+(r*.3).toFixed(1)+'" transform="rotate('+(i*72)+' '+(cx+Math.cos(a)*r*.55).toFixed(1)+' '+(cy+Math.sin(a)*r*.55).toFixed(1)+')" fill="'+col+'"/>';}return p+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.18)+'" fill="'+col+'"/>';}
 function coinSVG(v){
-  var c=COIN_SPEC[v],D=c[0]*2.7,R=50,id='g'+(svgId++),hole=(v===50||v===5),t='';
+  var c=COIN_SPEC[v],D=c[0]*2.7*MS(),R=50,id='g'+(svgId++),hole=(v===50||v===5),t='';
   var defs='<defs><radialGradient id="'+id+'" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="'+c[1]+'"/><stop offset=".65" stop-color="'+c[2]+'"/><stop offset="1" stop-color="'+c[3]+'"/></radialGradient></defs>';
   var body=hole?'<path fill-rule="evenodd" fill="url(#'+id+')" d="M50 2a48 48 0 1 0 .01 0zM50 '+(v===50?39:40)+'a'+(v===50?11:10)+' '+(v===50?11:10)+' 0 1 1 -.01 0z"/>'
                 :'<circle cx="50" cy="50" r="48" fill="url(#'+id+')"/>';
@@ -584,7 +652,7 @@ var BILL_SPEC={ /* 横mm, 色1, 色2, こい色 */
   5000: [156,'#efe4f1','#b78cc6','#5e2f73'],
   10000:[160,'#efe9dc','#bfa77f','#5b4320']};
 function billSVG(v){
-  var b=BILL_SPEC[v],W=b[0]*0.85,H=76*0.85,id='p'+(svgId++),t='';
+  var b=BILL_SPEC[v],W=b[0]*0.85*MS(),H=76*0.85*MS(),id='p'+(svgId++),t='';
   var defs='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+b[1]+'"/><stop offset=".55" stop-color="'+b[2]+'"/><stop offset="1" stop-color="'+b[1]+'"/></linearGradient>'+
     '<pattern id="'+id+'w" width="12" height="6" patternUnits="userSpaceOnUse"><path d="M0 3q3-3 6 0t6 0" fill="none" stroke="'+b[3]+'" stroke-opacity=".18" stroke-width=".6"/></pattern></defs>';
   t+='<rect x="0.5" y="0.5" width="159" height="75" rx="2.5" fill="url(#'+id+')" stroke="'+b[3]+'" stroke-opacity=".5"/>';
@@ -634,6 +702,7 @@ $('tray').addEventListener('click',function(e){
   var m=e.target.closest?e.target.closest('[data-i]'):null;if(!m)return;
   var i=+m.getAttribute('data-i'),v=st.tray[i];st.tray.splice(i,1);st.wallet[v]++;coinSnd();renderPay();
 });
+window.addEventListener('resize',function(){if(st.screen==='pay')renderPay();});
 function returnAll(){st.tray.forEach(function(v){st.wallet[v]++;});st.tray=[];renderPay();}
 
 /* ---- おつり ---- */
