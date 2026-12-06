@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>セルフレジごっこ</title>
+<style>
+:root{--g:#12945a;--gd:#0b6e42;--y:#ffd23f;--r:#e8453c;--bg:#eef6f1;--ink:#1d2b24;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Rounded Mplus 1c","BIZ UDPGothic","Noto Sans JP",sans-serif;font-size:20px}
+header{height:64px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 3px 0 var(--gd)}
+header .shop{font-size:26px;font-weight:bold;letter-spacing:.05em}
+header .mode{background:#fff;color:var(--g);border-radius:20px;padding:4px 16px;font-size:18px;font-weight:bold}
+#gear{width:44px;height:44px;border:0;background:transparent;color:#fff;font-size:26px;opacity:.6}
+.screen{display:none;position:absolute;top:64px;left:0;right:0;bottom:0;padding:16px;flex-direction:column}
+.screen.active{display:flex}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weight:bold}
+.big{font-size:38px;padding:28px 60px;color:#fff;background:var(--g);box-shadow:0 8px 0 var(--gd);transition:transform .08s}
+.big:active,.btn:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn{font-size:24px;padding:16px 26px;color:#fff;background:var(--g);box-shadow:0 6px 0 var(--gd)}
+.btn.gray{background:#8a958f;box-shadow:0 6px 0 #5f6964}
+.btn.red{background:var(--r);box-shadow:0 6px 0 #a92a23}
+.btn.yellow{background:var(--y);color:#5a4300;box-shadow:0 6px 0 #c9a114}
+.btn:disabled{background:#c7cfca;box-shadow:0 6px 0 #a6aea9;color:#f4f4f4}
+.center{align-items:center;justify-content:center;text-align:center;gap:28px}
+.hello{font-size:52px;font-weight:bold;color:var(--gd)}
+.hint{font-size:20px;color:#55665c}
+.q{font-size:40px;font-weight:bold}
+.row{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shop" id="shopName">わくわくマート</div>
+  <div class="mode" id="modeLabel">セルフレジ</div>
+  <button id="gear" aria-label="おとなよう せってい">⚙</button>
+</header>
+
+<!-- はじめ -->
+<section class="screen center active" id="s-start">
+  <div class="hello">いらっしゃいませ</div>
+  <div style="font-size:90px">🛒</div>
+  <button class="big" id="btnStart">おかいけいを する</button>
+  <div class="hint">しょうひんの バーコードを よみとっても はじまるよ</div>
+</section>
+
+<!-- ふくろ -->
+<section class="screen center" id="s-bag">
+  <div style="font-size:90px">🛍️</div>
+  <div class="q">レジぶくろは ごいりようですか？</div>
+  <div class="hint" style="font-size:26px">1まい 5えん です</div>
+  <div class="row">
+    <button class="big" id="bagYes">はい（5えん）</button>
+    <button class="big" style="background:#8a958f;box-shadow:0 8px 0 #5f6964" id="bagNo">いいえ</button>
+  </div>
+</section>
+
+<!-- よみとり -->
+<style>
+#s-scan{flex-direction:row;gap:16px}
+.list{flex:1.4;background:var(--card);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.list h2{margin:0;padding:12px 16px;font-size:22px;background:#dff0e6;color:var(--gd)}
+#items{flex:1;overflow-y:auto;padding:4px 8px}
+.it{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:2px dashed #e4ebe7}
+.it.flash{animation:fl .8s}
+@keyframes fl{0%{background:#fff4b8}100%{background:transparent}}
+.thumb{width:64px;height:64px;border-radius:12px;background:#f2f5f3;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.it .nm{flex:1;font-size:19px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.it .qt{font-size:20px;color:#55665c;white-space:nowrap}
+.it .pr{font-size:24px;font-weight:bold;white-space:nowrap;min-width:110px;text-align:right}
+.it .del{width:44px;height:44px;border-radius:50%;background:#f1dcdb;color:var(--r);font-size:22px;flex:none}
+.side{flex:1;display:flex;flex-direction:column;gap:14px}
+.msg{background:var(--y);border-radius:18px;padding:14px;font-size:24px;font-weight:bold;text-align:center;color:#4a3800}
+.last{flex:1;background:var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:0}
+.last .pic{width:150px;height:150px;font-size:110px;display:flex;align-items:center;justify-content:center}
+.last .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.last .ln{font-size:20px;margin-top:6px;max-height:3em;overflow:hidden}
+.last .lp{font-size:34px;font-weight:bold;color:var(--gd)}
+.tot{background:#1d2b24;color:#7dffb5;border-radius:18px;padding:12px 18px;display:flex;justify-content:space-between;align-items:baseline;font-family:"DSEG7 Classic",monospace}
+.tot span{font-size:20px;color:#cde;font-family:inherit}
+.tot b{font-size:46px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools .btn{font-size:18px;padding:12px 14px;flex:1}
+@media (max-width:820px){#s-scan{flex-direction:column}.last{display:none}}
+</style>
+<section class="screen" id="s-scan">
+  <div class="list">
+    <h2>おかいもの リスト（<span id="cnt">0</span>てん）</h2>
+    <div id="items"></div>
+  </div>
+  <div class="side">
+    <div class="msg" id="scanMsg">しょうひんの バーコードを よみとってください</div>
+    <div class="last" id="last"><div class="pic">📦</div><div class="ln">まだ なにも ないよ</div></div>
+    <div class="tot"><span>ごうけい</span><b id="total">0</b><span>えん</span></div>
+    <div class="tools">
+      <button class="btn yellow" id="btnKey">🔢 ばんごう</button>
+      <button class="btn yellow" id="btnDemo">🍎 おためし</button>
+      <button class="btn gray" id="btnCancel">やめる</button>
+    </div>
+    <button class="btn" style="font-size:30px;padding:20px" id="btnCheckout" disabled>おかいけいへ すすむ ▶</button>
+  </div>
+</section>
+
+<!-- しはらい -->
+<style>
+#s-pay{gap:12px}
+.paytop{display:flex;gap:12px}
+.box{flex:1;border-radius:16px;padding:10px 14px;background:var(--card);text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.box .l{font-size:18px;color:#55665c}
+.box .v{font-size:40px;font-weight:bold;white-space:nowrap}
+.box.need .v{color:var(--r)}
+.box.ok .v{color:var(--g)}
+.tray{flex:1;min-height:120px;background:#d9e6de;border:4px dashed #9fbcab;border-radius:18px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:10px;overflow-y:auto;position:relative}
+.tray:empty::before{content:"↓ おさいふから おかねを タッチして いれてね";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6d8a79;font-size:22px}
+.wallet{background:#7a4b2a;border-radius:22px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;box-shadow:inset 0 0 0 4px #5c361c}
+.wtitle{color:#ffe7c7;font-size:18px;width:100%;text-align:center}
+.slot{position:relative;display:flex;align-items:center;justify-content:center;min-width:60px;min-height:70px;cursor:pointer}
+.slot.empty{opacity:.25;pointer-events:none}
+.badge{position:absolute;top:-6px;right:-8px;background:var(--r);color:#fff;font-size:16px;font-weight:bold;border-radius:14px;padding:2px 8px;border:2px solid #fff}
+.payact{display:flex;gap:12px}
+.payact .btn{flex:1}
+/* おかね */
+.bill{width:120px;height:62px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;color:#fff;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.55);flex:none}
+.bill b{font-size:24px;line-height:1}
+.bill small{font-size:13px}
+.bill::before{content:"";position:absolute;right:8px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.b1000{background:linear-gradient(135deg,#3f7fc4,#2a5d99)}
+.b5000{background:linear-gradient(135deg,#9b6cc2,#6f4396)}
+.b10000{background:linear-gradient(135deg,#b78a4c,#8c6430)}
+.coin{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.35);flex:none}
+.c500{width:66px;height:66px;background:radial-gradient(circle at 35% 30%,#f6e7a6,#c9a645);color:#6b5413;font-size:22px}
+.c100{width:58px;height:58px;background:radial-gradient(circle at 35% 30%,#fbfbfb,#a9adb2);color:#4a4f55;font-size:22px}
+.c50{width:54px;height:54px;background:radial-gradient(circle at 35% 30%,#fbfbfb,#a9adb2);color:#4a4f55;font-size:13px;align-items:flex-start;padding-top:4px}
+.c10{width:56px;height:56px;background:radial-gradient(circle at 35% 30%,#f0b98a,#a8622f);color:#5a2c0b;font-size:22px}
+.c5{width:52px;height:52px;background:radial-gradient(circle at 35% 30%,#f7e9a8,#c8a43e);color:#6b5413;font-size:13px;align-items:flex-start;padding-top:4px}
+.c1{width:46px;height:46px;background:radial-gradient(circle at 35% 30%,#ffffff,#c9ccd0);color:#666;font-size:18px}
+.c50::after,.c5::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#7a4b2a;top:50%;left:50%;margin:-7px 0 0 -7px;box-shadow:inset 0 2px 2px rgba(0,0,0,.4)}
+.tray .c50::after,.tray .c5::after,.chg .c50::after,.chg .c5::after{background:#d9e6de}
+.chg .c50::after,.chg .c5::after{background:#fff8e0}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+</style>
+<section class="screen" id="s-pay">
+  <div class="paytop">
+    <div class="box"><div class="l">おしはらい</div><div class="v"><span id="payTotal">0</span>えん</div></div>
+    <div class="box"><div class="l">いれた おかね</div><div class="v"><span id="payIn">0</span>えん</div></div>
+    <div class="box need" id="restBox"><div class="l" id="restLabel">あと</div><div class="v"><span id="payRest">0</span>えん</div></div>
+  </div>
+  <div class="tray" id="tray"></div>
+  <div class="wallet" id="wallet"></div>
+  <div class="payact">
+    <button class="btn gray" id="btnReturn">もどす</button>
+    <button class="btn gray" id="btnBack">◀ リストに もどる</button>
+    <button class="btn" id="btnPay" disabled>しはらう</button>
+  </div>
+</section>
+
+<!-- おつり -->
+<style>
+.chg{background:#fff8e0;border:5px solid var(--y);border-radius:22px;padding:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px;min-height:120px}
+</style>
+<section class="screen center" id="s-change">
+  <div class="q" id="chgTitle">おつり 0えん です</div>
+  <div class="chg" id="chg"></div>
+  <div class="hint" style="font-size:24px">おつりを おうけとり ください</div>
+  <button class="big" id="btnTake">うけとった</button>
+</section>
+
+<!-- おわり -->
+<section class="screen center" id="s-thanks">
+  <div style="font-size:100px">🙇</div>
+  <div class="hello" style="font-size:44px">おかいあげ ありがとう ございました</div>
+  <div class="q" style="font-size:30px;color:#55665c">またの おこしを おまちして おります</div>
+  <button class="big" id="btnHome">さいしょに もどる</button>
+</section>
+
+<!-- ばんごう にゅうりょく -->
+<style>
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:10}
+.modal.open{display:flex}
+.panel{background:#fff;border-radius:22px;padding:20px;width:min(94vw,520px);max-height:92vh;overflow-y:auto}
+.disp{font-size:34px;font-family:monospace;background:#1d2b24;color:#7dffb5;border-radius:12px;padding:10px;text-align:right;min-height:60px;letter-spacing:2px;word-break:break-all}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.pad button{font-size:30px;padding:16px;background:#eef3f0;color:var(--ink);box-shadow:0 4px 0 #c9d3cd}
+.panel h3{margin:6px 0 10px}
+.panel input{font-size:18px;padding:10px;width:100%;border:2px solid #ccd;border-radius:10px;margin:4px 0;user-select:text;-webkit-user-select:text}
+.panel .small{font-size:15px;color:#666}
+.reglist div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:6px 0;font-size:16px}
+.reglist button{font-size:14px;padding:6px 10px;background:#eee;border-radius:8px}
+</style>
+<div class="modal" id="mKey">
+  <div class="panel">
+    <div class="disp" id="keyDisp"></div>
+    <div class="pad" id="pad"></div>
+    <div class="row" style="gap:12px">
+      <button class="btn gray" id="keyClose">とじる</button>
+      <button class="btn" id="keyOk">よみこむ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSet">
+  <div class="panel">
+    <h3>⚙ おとなよう せってい</h3>
+    <div class="small">ネットで みつからない商品や、値段を直したい商品を登録できます（この端末に保存）。</div>
+    <input id="rCode" placeholder="バーコード番号（JAN）" inputmode="numeric">
+    <input id="rName" placeholder="商品名（ひらがな推奨）">
+    <input id="rPrice" placeholder="値段（円）" inputmode="numeric">
+    <input id="rEmoji" placeholder="絵文字（写真がないとき用・任意）">
+    <div class="row" style="gap:10px;margin:8px 0"><button class="btn" id="rSave">登録する</button></div>
+    <h3>登録済み</h3><div class="reglist" id="regList"></div>
+    <h3>最近よみとった商品</h3><div class="small">「直す」で上の欄に読み込みます。</div><div class="reglist" id="cacheList"></div>
+    <h3>やさい・くだものカード</h3>
+    <div class="small">野菜・果物・豆腐などのバーコード付きカードを印刷します（A4で約3枚）。切ってぬいぐるみや空き箱に貼って遊べます。</div>
+    <div class="row" style="gap:10px;margin:8px 0"><button class="btn yellow" id="sPrint">🖨 カードを印刷</button></div>
+    <h3>ネット検索の中継URL（おすすめ）</h3>
+    <div class="small">Cloudflare Workers に置いた selfregi-worker.js のURL。Google検索のように、バーコード番号でWeb検索して名前・写真・価格をとります。</div>
+    <input id="sProxy" placeholder="https://selfregi.xxxx.workers.dev">
+    <div class="row" style="gap:10px;margin:6px 0"><button class="btn yellow" id="sTest" style="font-size:18px">中継をテスト</button></div>
+    <pre id="sTestOut" class="small" style="white-space:pre-wrap;word-break:break-all;background:#f4f4f4;border-radius:8px;padding:8px;display:none;user-select:text;-webkit-user-select:text"></pre>
+    <h3>Yahoo!ショッピング検索（任意）</h3>
+    <div class="small">Client ID を入れると、日本の食品・日用品を名前・写真・価格つきで検索します。未入力なら無料DB（Open Food/Beauty/Products Facts）のみ。</div>
+    <input id="sYahoo" placeholder="Yahoo! Client ID（アプリケーションID）">
+    <h3>その他</h3>
+    <input id="sShop" placeholder="お店の名前">
+    <label style="display:block;margin:8px 0;font-size:18px"><input type="checkbox" id="sVoice" style="width:auto"> こえで あんない する</label>
+    <div class="row" style="gap:10px;margin-top:10px">
+      <button class="btn red" id="sClear">検索キャッシュ削除</button>
+      <button class="btn gray" id="sClose">とじる</button>
+    </div>
+  </div>
+</div>
+
+<style>
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{height:auto;overflow:visible;background:#fff}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .pcard{border:1px dashed #999;border-radius:4mm;padding:3mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  .pe{font-size:34pt;line-height:1.1}.pn{font-size:16pt;font-weight:bold}.pp{font-size:11pt;color:#444}
+  .pcard svg{width:46mm;height:auto}
+}
+</style>
+<div id="printSheet"></div>
+<!-- 一時的なデバッグログ -->
+<div id="dbg" style="position:fixed;right:6px;top:70px;width:min(520px,55vw);height:34vh;pointer-events:none;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;z-index:50;border-radius:8px;display:flex;flex-direction:column">
+  <div style="display:flex;gap:6px;padding:4px;background:#333;border-radius:8px 8px 0 0;pointer-events:auto">
+    <b style="color:#fff;flex:1">DEBUG LOG</b>
+    <button id="dbgCopy" style="font-size:13px;padding:4px 10px;border-radius:6px">コピー</button>
+    <button id="dbgClear" style="font-size:13px;padding:4px 10px;border-radius:6px">クリア</button>
+    <button id="dbgHide" style="font-size:13px;padding:4px 10px;border-radius:6px">小さく</button>
+  </div>
+  <pre id="dbgOut" style="flex:1;margin:0;padding:6px;overflow:auto;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text"></pre>
+</div>
+<script>
+(function(){
+'use strict';
+var BILLS=[10000,5000,1000], COINS=[500,100,50,10,5,1], DENOMS=BILLS.concat(COINS);
+var EMOJIS=['🥫','🍬','🧃','🍙','🥛','🍪','🧀','🍫','🥤','🍞','🍮','🧴'];
+var DEMO=[['りんご','🍎',128],['バナナ','🍌',198],['ぎゅうにゅう','🥛',218],['おにぎり','🍙',138],['チョコレート','🍫',108],['プリン','🍮',98],['パン','🍞',158],['ジュース','🧃',128],['アイス','🍦',148],['たまご','🥚',258],['にんじん','🥕',88],['ドーナツ','🍩',120]];
+/* スーパーの ばらうり しょうひん（店内コード 20〜）[なまえ, えもじ, ねだん, ぶんるい] */
+var PRODUCE=[
+['にんじん','🥕',98,'やさい'],['だいこん','🥬',158,'やさい'],['キャベツ','🥬',198,'やさい'],['はくさい','🥬',248,'やさい'],['レタス','🥬',178,'やさい'],
+['きゅうり','🥒',68,'やさい'],['トマト','🍅',98,'やさい'],['ミニトマト','🍅',198,'やさい'],['たまねぎ','🧅',58,'やさい'],['じゃがいも','🥔',48,'やさい'],
+['なす','🍆',78,'やさい'],['ピーマン','🫑',128,'やさい'],['ブロッコリー','🥦',198,'やさい'],['とうもろこし','🌽',158,'やさい'],['さつまいも','🍠',128,'やさい'],
+['かぼちゃ','🎃',298,'やさい'],['ねぎ','🌿',128,'やさい'],['ほうれんそう','🥬',158,'やさい'],['しいたけ','🍄',198,'やさい'],['にんにく','🧄',98,'やさい'],
+['りんご','🍎',158,'くだもの'],['みかん','🍊',398,'くだもの'],['バナナ','🍌',198,'くだもの'],['いちご','🍓',498,'くだもの'],['ぶどう','🍇',598,'くだもの'],
+['もも','🍑',298,'くだもの'],['なし','🍐',198,'くだもの'],['すいか','🍉',980,'くだもの'],['メロン','🍈',798,'くだもの'],['キウイ','🥝',78,'くだもの'],
+['たまご','🥚',258,'そのほか'],['とうふ','⬜',68,'そのほか'],['なっとう','🫘',98,'そのほか'],['ぎゅうにゅう','🥛',218,'そのほか'],['しょくぱん','🍞',158,'そのほか'],
+['さかな','🐟',398,'そのほか'],['とりにく','🍗',358,'そのほか'],['ぎゅうにく','🥩',698,'そのほか'],['おにぎり','🍙',128,'そのほか'],['おすし','🍣',598,'そのほか']
+];
+function ean13(d12){var s=0;for(var i=0;i<12;i++)s+=(+d12[i])*(i%2?3:1);return d12+((10-s%10)%10);}
+function pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n;}
+var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.code=c;PMAP[c]={code:c,name:p[0],emoji:p[1],price:p[2]};});
+var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
+
+var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
+var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
+
+function $(id){return document.getElementById(id);}
+/* ---- デバッグログ（一時的） ---- */
+var dbgLines=[];
+function dbg(m){
+  var d=new Date(),t=pad(d.getHours(),2)+':'+pad(d.getMinutes(),2)+':'+pad(d.getSeconds(),2)+'.'+pad(d.getMilliseconds(),3);
+  dbgLines.push(t+' '+m);if(dbgLines.length>300)dbgLines.shift();
+  var o=$('dbgOut');if(o){o.textContent=dbgLines.join('\n');o.scrollTop=o.scrollHeight;}
+}
+window.addEventListener('error',function(e){dbg('JS ERROR: '+e.message+' @'+e.lineno);});
+window.addEventListener('unhandledrejection',function(e){dbg('PROMISE ERROR: '+(e.reason&&e.reason.message||e.reason));});
+$('dbgClear').onclick=function(){dbgLines=[];$('dbgOut').textContent='';};
+$('dbgCopy').onclick=function(){var t=dbgLines.join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){dbg('(コピーしました)');},function(e){dbg('(コピー失敗 '+e.message+' → ログを長押しで選択してください)');});}
+  else dbg('(clipboard API なし → ログを長押しで選択してください)');};
+$('dbgHide').onclick=function(){var p=$('dbgOut'),big=p.style.display!=='none';p.style.display=big?'none':'block';$('dbg').style.height=big?'auto':'34vh';this.textContent=big?'大きく':'小さく';};
+setTimeout(function(){dbg('UA: '+navigator.userAgent);dbg('URL: '+location.href);dbg('fetch:'+(typeof fetch)+' speech:'+(!!window.speechSynthesis));},0);
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function yen(n){return n.toLocaleString('ja-JP');}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* ---- おと と こえ ---- */
+var ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac;}
+function tone(f,d,type,when,vol){var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=f;var t=a.currentTime+(when||0);g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);}
+function beep(){tone(1850,0.12,'square',0,0.12);}
+function chime(){tone(1318,0.25,'sine',0,0.2);tone(1046,0.4,'sine',0.22,0.2);}
+function coinSnd(){tone(2600,0.08,'triangle',0,0.15);tone(3400,0.15,'triangle',0.05,0.1);}
+function errSnd(){tone(300,0.25,'sawtooth',0,0.12);}
+var jaVoice=null;
+function pickVoice(){if(!window.speechSynthesis)return;var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(/ja/i.test(vs[i].lang)){jaVoice=vs[i];if(/female|kyoko|haruka|nanami/i.test(vs[i].name))break;}}}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function say(t,keep){if(!cfg.voice||!window.speechSynthesis)return;try{if(!keep)speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=1.0;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}}
+
+/* ---- がめん ---- */
+var LABEL={start:'セルフレジ',bag:'セルフレジ',scan:'よみとり ちゅう',pay:'おしはらい',change:'おつり',thanks:'ありがとう'};
+function show(name){st.screen=name;var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');$('s-'+name).classList.add('active');$('modeLabel').textContent=LABEL[name];}
+
+function reset(){st.items=[];st.bag=false;st.pending=[];st.tray=[];st.wallet={};cancelArm=false;renderList();$('last').innerHTML='<div class="pic">📦</div><div class="ln">まだ なにも ないよ</div>';show('start');say('いらっしゃいませ');}
+
+function goBag(){show('bag');say('レジ袋はご入用ですか');}
+function chooseBag(yes){
+  st.bag=yes;
+  if(yes)st.items.push({code:'BAG',name:'レジぶくろ',emoji:'🛍️',price:5,qty:1});
+  show('scan');renderList();
+  say('商品のバーコードを読み取ってください');
+  var p=st.pending;st.pending=[];p.forEach(function(c){scan(c);});
+}
+
+/* ---- しょうひん けんさく ---- */
+function estPrice(code,cats,dflt){
+  var base=0;cats=cats||[];
+  for(var i=0;i<CAT.length&&!base;i++){for(var j=0;j<cats.length;j++){if(cats[j].indexOf(CAT[i][0])>=0){base=CAT[i][1];break;}}}
+  var h=hash(code);if(!base)base=dflt||100+(h%5)*50;
+  var p=Math.round(base*(0.85+(h%40)/100)/10)*10-2;
+  return Math.max(38,p);
+}
+function fetchTO(url,ms){
+  var t0=Date.now(),shown=url.replace(/appid=[^&]+/,'appid=***');
+  dbg('→ GET '+shown);
+  return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){done=true;dbg('✗ TIMEOUT '+ms+'ms '+shown);rej(new Error('timeout'));},ms);
+    fetch(url).then(function(r){if(!done){clearTimeout(t);dbg('← '+r.status+' ('+(Date.now()-t0)+'ms) '+shown);res(r);}},
+                    function(e){if(!done){clearTimeout(t);dbg('✗ FETCH ERROR ('+(Date.now()-t0)+'ms) '+e.message+' '+shown+'  ※CORS拒否・ネット切断・URL誤りのとき');rej(e);}});});
+}
+function readJSON(tag,r){return r.text().then(function(t){dbg(tag+' body: '+t.slice(0,600));try{return JSON.parse(t);}catch(e){dbg(tag+' JSON解析失敗: '+e.message);return null;}});}
+function unknown(code){var h=hash(code);return {code:code,name:'ふしぎな しょうひん',emoji:EMOJIS[h%EMOJIS.length],price:estPrice(code,[]),unknown:true};}
+/* Yahoo!ショッピング（Client IDがあるとき）: 日本の食品・日用品に強く、価格もとれる */
+function cleanName(s){
+  s=String(s).replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|＜[^＞]*＞|<[^>]*>|★|☆|◆|■|送料無料|ポイント\S*倍|あす楽|即納/g,' ').replace(/\s+/g,' ').trim();
+  return s.length>32?s.slice(0,32)+'…':s;
+}
+function viaYahoo(code){
+  if(!cfg.yahoo){dbg('[yahoo] Client ID未設定 → スキップ');return Promise.resolve(null);}
+  var url='https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch?appid='+encodeURIComponent(cfg.yahoo)+'&jan_code='+encodeURIComponent(code)+'&results=10&image_size=300';
+  return fetchTO(url,7000).then(function(r){return readJSON('[yahoo]',r);}).then(function(j){
+    if(!j||!j.hits||!j.hits.length){dbg('[yahoo] ヒットなし');return null;}
+    var hs=j.hits.filter(function(h){return h.price>0&&!/セット|ケース|まとめ買い|個入り?×|本×|×\d/.test(h.name||'');});
+    if(!hs.length)hs=j.hits;
+    var ps=hs.map(function(h){return h.price;}).sort(function(a,b){return a-b;});
+    var price=ps[Math.floor((ps.length-1)/3)]; /* やすめの ねだん（はしっこの とくばいを よける） */
+    var h=hs[0],img=(h.exImage&&h.exImage.url)||(h.image&&(h.image.medium||h.image.small))||'';
+    return {code:code,name:cleanName(h.name),img:img,emoji:EMOJIS[hash(code)%EMOJIS.length],price:price};
+  }).catch(function(e){dbg('[yahoo] 失敗: '+e.message);return null;});
+}
+/* 中継（Cloudflare Worker）: Web検索で ほぼ何でも とれる */
+function viaProxy(code){
+  if(!cfg.proxy){dbg('[proxy] 中継URL未設定 → スキップ');return Promise.resolve(null);}
+  var base=cfg.proxy.replace(/\/+$/,'');
+  return fetchTO(base+'/?jan='+encodeURIComponent(code)+'&debug',20000).then(function(r){return readJSON('[proxy]',r);}).then(function(j){
+    if(j&&j.log)j.log.forEach(function(l){dbg('  [worker] '+l);});
+    if(!j||!j.found||!j.name){dbg('[proxy] 見つからず');return null;}
+    dbg('[proxy] OK '+j.name+' / '+j.price+'円 / src='+j.source);
+    return {code:code,name:String(j.name),img:j.img?String(j.img):'',emoji:EMOJIS[hash(code)%EMOJIS.length],price:(j.price>0&&j.price<100000)?Math.round(j.price):estPrice(code,[])};
+  }).catch(function(e){dbg('[proxy] 失敗: '+e.message);return null;});
+}
+/* Open Food / Beauty / Products Facts（キー不要） */
+var OFF_HOSTS=[['world.openfoodfacts.org',0],['world.openbeautyfacts.org',400],['world.openproductsfacts.org',300],['world.openpetfoodfacts.org',300]];
+function viaOFF(code,idx){
+  idx=idx||0;if(idx>=OFF_HOSTS.length)return Promise.resolve(null);
+  var url='https://'+OFF_HOSTS[idx][0]+'/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_ja,generic_name,brands,image_front_small_url,image_front_url,image_url,categories_tags';
+  return fetchTO(url,6000).then(function(r){return r.json();}).then(function(j){
+    var p=j&&j.status===1&&j.product;
+    var name=p&&(p.product_name_ja||p.product_name||p.generic_name);
+    dbg('[off] '+OFF_HOSTS[idx][0]+' → '+(name?'OK '+name:'なし (status='+(j&&j.status)+')'));
+    if(!name)return viaOFF(code,idx+1);
+    var price=estPrice(code,p.categories_tags,OFF_HOSTS[idx][1]);
+    return {code:code,name:name,img:p.image_front_small_url||p.image_front_url||p.image_url||'',emoji:EMOJIS[hash(code)%EMOJIS.length],price:price};
+  }).catch(function(e){dbg('[off] '+OFF_HOSTS[idx][0]+' 失敗: '+e.message);return viaOFF(code,idx+1);});
+}
+function lookup(code){
+  dbg('=== lookup '+code+' (桁数'+code.length+') proxy='+(cfg.proxy||'(なし)')+' yahoo='+(cfg.yahoo?'あり':'なし'));
+  var reg=load('sr_reg',{});if(reg[code]){dbg('[reg] 登録済みを使用');return Promise.resolve(reg[code]);}
+  if(PMAP[code]){dbg('[produce] やさいカード');return Promise.resolve(PMAP[code]);}
+  var cache=load('sr_cache',{});if(cache[code]){dbg('[cache] キャッシュを使用: '+cache[code].name);return Promise.resolve(cache[code]);}
+  return viaProxy(code).then(function(it){return it||viaYahoo(code);}).then(function(it){return it||viaOFF(code);}).then(function(it){
+    if(!it){dbg('=== 全滅 → ふしぎな しょうひん');return unknown(code);}
+    dbg('=== 決定: '+it.name+' '+it.price+'円 img='+(it.img||'(なし)'));
+    cache=load('sr_cache',{});cache[code]=it;save('sr_cache',cache);
+    return it;
+  });
+}
+
+/* ---- よみとり ---- */
+function scan(code){
+  dbg('[scan] '+code+' 画面='+st.screen);
+  if(st.screen==='start'){st.pending.push(code);beep();goBag();return;}
+  if(st.screen==='bag'){st.pending.push(code);beep();return;}
+  if(st.screen!=='scan')return;
+  beep();
+  var ex=findItem(code);
+  if(ex){ex.qty++;renderList(code);showLast(ex);say('同一の商品があります');return;}
+  $('scanMsg').textContent='しらべて いるよ…';
+  st.busy=st.busy.then(function(){
+    var ex2=findItem(code);
+    if(ex2){ex2.qty++;renderList(code);showLast(ex2);say('同一の商品があります');return;}
+    return lookup(code).then(function(it){
+      var n={code:code,name:it.name,img:it.img||'',emoji:it.emoji||'📦',price:Number(it.price)||100,qty:1};
+      st.items.push(n);renderList(code);showLast(n);
+      $('scanMsg').textContent='しょうひんの バーコードを よみとってください';
+    });
+  });
+}
+function findItem(code){for(var i=0;i<st.items.length;i++)if(st.items[i].code===code)return st.items[i];return null;}
+function addDemo(){if(st.screen==='scan')scan(PRODUCE[rnd(0,PRODUCE.length-1)].code);}
+
+/* ---- やさいカード（EAN-13）いんさつ ---- */
+var EL=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+var PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanBits(c){
+  var R=EL.map(function(s){return s.replace(/./g,function(b){return b==='0'?'1':'0';});});
+  var G=R.map(function(s){return s.split('').reverse().join('');});
+  var bits='101',par=PAR[+c[0]];
+  for(var i=1;i<=6;i++)bits+=(par[i-1]==='L'?EL:G)[+c[i]];
+  bits+='01010';for(i=7;i<=12;i++)bits+=R[+c[i]];
+  return bits+'101';
+}
+function barcodeSVG(c){
+  var b=eanBits(c),q=11,w=b.length+q*2,r='';
+  for(var i=0;i<b.length;i++)if(b[i]==='1'){var g=(i<3||(i>=45&&i<50)||i>=92);r+='<rect x="'+(i+q)+'" y="0" width="1" height="'+(g?56:50)+'"/>';}
+  return '<svg viewBox="0 0 '+w+' 64" width="'+(w*2)+'" height="128" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="'+w+'" height="64" fill="#fff"/><g fill="#000">'+r+'</g>'+
+    '<text x="'+(w/2)+'" y="63" font-size="8" text-anchor="middle" font-family="monospace">'+c+'</text></svg>';
+}
+function printCards(){
+  $('printSheet').innerHTML=PRODUCE.map(function(p){
+    return '<div class="pcard"><div class="pe">'+p[1]+'</div><div class="pn">'+esc(p[0])+'</div><div class="pp">'+p[2]+'えん</div>'+barcodeSVG(p.code)+'</div>';
+  }).join('');
+  setTimeout(function(){window.print();},300);
+}
+function thumbHTML(it){
+  return it.img?'<img src="'+esc(it.img)+'" alt="" onerror="this.parentNode.textContent=\''+esc(it.emoji||'📦')+'\'">':esc(it.emoji||'📦');
+}
+function showLast(it){$('last').innerHTML='<div class="pic">'+thumbHTML(it)+'</div><div class="ln">'+esc(it.name)+'</div><div class="lp">'+yen(it.price)+'えん</div>';}
+function total(){var t=0;st.items.forEach(function(i){t+=i.price*i.qty;});return t;}
+function renderList(flash){
+  var cnt=0,real=0;
+  $('items').innerHTML=st.items.map(function(it,idx){
+    cnt+=it.qty;if(it.code!=='BAG')real+=it.qty;
+    return '<div class="it'+(it.code===flash?' flash':'')+'"><div class="thumb">'+thumbHTML(it)+'</div><div class="nm">'+esc(it.name)+'<br><span class="qt">'+yen(it.price)+'えん × '+it.qty+'</span></div><div class="pr">'+yen(it.price*it.qty)+'えん</div><button class="del" data-i="'+idx+'" aria-label="とりけし">－</button></div>';
+  }).join('');
+  $('cnt').textContent=cnt;$('total').textContent=yen(total());
+  $('btnCheckout').disabled=real===0;
+  if(flash){var el=document.querySelector('.it.flash');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});}
+}
+$('items').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.del'):null;if(!b)return;
+  var it=st.items[+b.getAttribute('data-i')];if(!it)return;
+  it.qty--;if(it.qty<=0)st.items.splice(+b.getAttribute('data-i'),1);
+  if(it.code==='BAG'&&it.qty<=0)st.bag=false;
+  renderList();say('取り消しました');
+});
+
+/* ---- おさいふ ---- */
+function makeWallet(t){
+  var w={};DENOMS.forEach(function(d){w[d]=0;});
+  COINS.forEach(function(c){w[c]=rnd(0,c===500?1:3);});
+  var sum=function(){var s=0;DENOMS.forEach(function(d){s+=d*w[d];});return s;};
+  while(sum()<t){
+    var gap=t-sum(),r=Math.random();
+    if(gap>5000&&r<0.5)w[10000]++;
+    else if(gap>1500&&r<0.6)w[5000]++;
+    else if(gap>400||r<0.5)w[1000]++;
+    else if(gap>100)w[r<0.75?500:100]++;
+    else w[r<0.6?100:10]++;
+  }
+  if(Math.random()<0.35)w[1000]++;
+  if(Math.random()<0.3)w[100]+=rnd(1,2);
+  return w;
+}
+function moneyHTML(v,cls){
+  if(v>=1000)return '<div class="bill b'+v+' '+(cls||'')+'" data-v="'+v+'"><b>'+yen(v)+'</b><small>えん</small></div>';
+  return '<div class="coin c'+v+' '+(cls||'')+'" data-v="'+v+'">'+v+'</div>';
+}
+function goPay(){
+  st.wallet=makeWallet(total());st.tray=[];
+  show('pay');renderPay();
+  say('お支払い金額は'+total()+'円です。お金を入れてください');
+}
+function trayTotal(){var s=0;st.tray.forEach(function(v){s+=v;});return s;}
+function renderPay(popLast){
+  var t=total(),inn=trayTotal(),rest=t-inn;
+  $('payTotal').textContent=yen(t);$('payIn').textContent=yen(inn);
+  if(rest>0){$('restLabel').textContent='あと';$('payRest').textContent=yen(rest);$('restBox').className='box need';}
+  else{$('restLabel').textContent='おつり';$('payRest').textContent=yen(-rest);$('restBox').className='box ok';}
+  $('btnPay').disabled=rest>0;
+  $('tray').innerHTML=st.tray.map(function(v,i){return moneyHTML(v,(popLast&&i===st.tray.length-1)?'pop':'').replace('data-v=','data-i="'+i+'" data-v=');}).join('');
+  $('wallet').innerHTML='<div class="wtitle">👛 おさいふ（タッチして だしてね）</div>'+DENOMS.map(function(d){
+    var n=st.wallet[d]||0;return '<div class="slot'+(n?'':' empty')+'" data-d="'+d+'">'+moneyHTML(d)+(n?'<span class="badge">×'+n+'</span>':'')+'</div>';
+  }).join('');
+}
+$('wallet').addEventListener('click',function(e){
+  var s=e.target.closest?e.target.closest('.slot'):null;if(!s)return;
+  var d=+s.getAttribute('data-d');if(!st.wallet[d])return;
+  st.wallet[d]--;st.tray.push(d);coinSnd();renderPay(true);
+  if(trayTotal()>=total()&&trayTotal()-d<total())say('しはらうボタンを押してください');
+});
+$('tray').addEventListener('click',function(e){
+  var m=e.target.closest?e.target.closest('[data-i]'):null;if(!m)return;
+  var i=+m.getAttribute('data-i'),v=st.tray[i];st.tray.splice(i,1);st.wallet[v]++;coinSnd();renderPay();
+});
+function returnAll(){st.tray.forEach(function(v){st.wallet[v]++;});st.tray=[];renderPay();}
+
+/* ---- おつり ---- */
+function pay(){
+  var c=trayTotal()-total();
+  if(c<=0){chime();show('thanks');say('ちょうどお預かりしました。お買い上げありがとうございました。またのお越しをお待ちしております');autoHome();return;}
+  var pieces=[],r=c;
+  DENOMS.forEach(function(d){while(r>=d){pieces.push(d);r-=d;}});
+  show('change');$('chgTitle').textContent='おつり '+yen(c)+'えん です';$('chg').innerHTML='';
+  $('btnTake').style.visibility='hidden';
+  say('お釣りは'+c+'円です。お釣りをお受け取りください');
+  pieces.forEach(function(v,i){setTimeout(function(){$('chg').insertAdjacentHTML('beforeend',moneyHTML(v,'pop'));coinSnd();if(i===pieces.length-1)$('btnTake').style.visibility='visible';},400+i*350);});
+}
+var homeTimer=null;
+function autoHome(){clearTimeout(homeTimer);homeTimer=setTimeout(function(){if(st.screen==='thanks')reset();},20000);}
+function thanks(){chime();show('thanks');say('お買い上げありがとうございました。またのお越しをお待ちしております');autoHome();}
+
+/* ---- バーコードリーダー（キーボード入力） ---- */
+var buf='',lastT=0,timer=null;
+var keyLog=[],kdT=null;
+function flush(){clearTimeout(timer);var c=buf;buf='';dbg('[key] 受信キー: '+keyLog.join(' '));keyLog=[];dbg('[key] 確定バッファ="'+c+'" ('+c.length+'桁) 画面='+st.screen+(c.length>=8?'':' → 8桁未満なので無視'));if(c.length>=8)scan(c);}
+document.addEventListener('keydown',function(e){
+  var tg=e.target&&e.target.tagName;
+  keyLog.push((e.key||'?')+'/'+e.keyCode+(e.isComposing?'(IME)':''));if(keyLog.length>40)keyLog.shift();
+  clearTimeout(kdT);kdT=setTimeout(function(){if(keyLog.length){dbg('[key] (確定されず) 受信キー: '+keyLog.join(' ')+' / buf="'+buf+'"');keyLog=[];}},800);
+  if(tg==='INPUT'||tg==='TEXTAREA')return;
+  if($('mKey').classList.contains('open')||$('mSet').classList.contains('open')){dbg('[key] モーダル表示中で無視: '+e.key);return;}
+  var k=e.key,kc=e.keyCode;
+  var digit=null;
+  if(k&&/^[0-9]$/.test(k))digit=k;
+  else if(kc>=48&&kc<=57)digit=String(kc-48);
+  else if(kc>=96&&kc<=105)digit=String(kc-96);
+  if(k==='Enter'||kc===13||k==='Tab'||kc===9){if(buf){e.preventDefault();flush();}return;}
+  if(digit!==null){var now=Date.now();if(now-lastT>300)buf='';buf+=digit;lastT=now;clearTimeout(timer);timer=setTimeout(flush,200);e.preventDefault();}
+});
+
+/* ---- ばんごう にゅうりょく ---- */
+var keyBuf='';
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','C'].map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join('');
+$('pad').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;tone(900,0.05,'square',0,0.08);
+  if(k==='⌫')keyBuf=keyBuf.slice(0,-1);else if(k==='C')keyBuf='';else if(keyBuf.length<14)keyBuf+=k;$('keyDisp').textContent=keyBuf;});
+$('btnKey').onclick=function(){keyBuf='';$('keyDisp').textContent='';$('mKey').classList.add('open');};
+$('keyClose').onclick=function(){$('mKey').classList.remove('open');};
+$('keyOk').onclick=function(){if(keyBuf.length<8){errSnd();return;}$('mKey').classList.remove('open');scan(keyBuf);};
+
+/* ---- せってい ---- */
+var pressT=null;
+function openSet(){$('sProxy').value=cfg.proxy||'';$('sYahoo').value=cfg.yahoo||'';$('sShop').value=cfg.shop;$('sVoice').checked=!!cfg.voice;renderReg();$('mSet').classList.add('open');}
+function startPress(e){e.preventDefault();pressT=setTimeout(openSet,1200);}
+function endPress(){clearTimeout(pressT);}
+$('gear').addEventListener('touchstart',startPress);$('gear').addEventListener('mousedown',startPress);
+$('gear').addEventListener('touchend',endPress);$('gear').addEventListener('mouseup',endPress);$('gear').addEventListener('mouseleave',endPress);
+function renderReg(){
+  var reg=load('sr_reg',{}),cache=load('sr_cache',{});
+  $('regList').innerHTML=Object.keys(reg).map(function(c){var r=reg[c];return '<div><span>'+esc(r.emoji||'')+' '+esc(r.name)+' / '+yen(r.price)+'円<br><span class="small">'+esc(c)+'</span></span><button data-del="'+esc(c)+'">削除</button></div>';}).join('')||'<div class="small">なし</div>';
+  $('cacheList').innerHTML=Object.keys(cache).slice(-15).reverse().map(function(c){var r=cache[c];return '<div><span>'+esc(r.name)+' / '+yen(r.price)+'円<br><span class="small">'+esc(c)+'</span></span><button data-fix="'+esc(c)+'">直す</button></div>';}).join('')||'<div class="small">なし</div>';
+}
+$('regList').addEventListener('click',function(e){var c=e.target.getAttribute('data-del');if(!c)return;var reg=load('sr_reg',{});delete reg[c];save('sr_reg',reg);renderReg();});
+$('cacheList').addEventListener('click',function(e){var c=e.target.getAttribute('data-fix');if(!c)return;var r=load('sr_cache',{})[c];$('rCode').value=c;$('rName').value=r.name;$('rPrice').value=r.price;$('rEmoji').value='';});
+$('rSave').onclick=function(){
+  var c=$('rCode').value.replace(/\D/g,''),n=$('rName').value.trim(),p=parseInt($('rPrice').value,10);
+  if(c.length<8||!n||!(p>0))return;
+  var cache=load('sr_cache',{}),old=cache[c]||{};
+  var reg=load('sr_reg',{});reg[c]={code:c,name:n,price:p,emoji:$('rEmoji').value.trim()||old.emoji||'📦',img:old.img||''};save('sr_reg',reg);
+  $('rCode').value=$('rName').value=$('rPrice').value=$('rEmoji').value='';renderReg();
+};
+$('sClear').onclick=function(){save('sr_cache',{});renderReg();};
+$('sPrint').onclick=printCards;
+$('sTest').onclick=function(){
+  var base=$('sProxy').value.trim().replace(/\/+$/,''),out=$('sTestOut');out.style.display='block';
+  var code=$('rCode').value.replace(/\D/g,'')||'4549131276442';
+  if(!base){out.textContent='URLが空です';return;}
+  out.textContent='テスト中… ('+code+')';
+  fetchTO(base+'/?jan='+code+'&debug',20000).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});})
+    .catch(function(e){out.textContent='通信できませんでした: '+e.message+'\n（URLの間違い、またはCORSの設定を確認）';});
+};
+$('sClose').onclick=function(){cfg.proxy=$('sProxy').value.trim();cfg.yahoo=$('sYahoo').value.trim();cfg.shop=$('sShop').value.trim()||'わくわくマート';cfg.voice=$('sVoice').checked;save('sr_cfg',cfg);$('shopName').textContent=cfg.shop;$('mSet').classList.remove('open');};
+$('shopName').textContent=cfg.shop;
+
+/* ---- ボタン ---- */
+$('btnStart').onclick=function(){audio();try{var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}goBag();};
+$('bagYes').onclick=function(){chooseBag(true);};
+$('bagNo').onclick=function(){chooseBag(false);};
+$('btnDemo').onclick=addDemo;
+$('btnCheckout').onclick=function(){st.busy.then(goPay);};
+var cancelArm=false;
+$('btnCancel').onclick=function(){
+  if(cancelArm){reset();return;}cancelArm=true;$('btnCancel').textContent='もういちど おすと やめる';
+  setTimeout(function(){cancelArm=false;$('btnCancel').textContent='やめる';},3000);
+};
+$('btnReturn').onclick=returnAll;
+$('btnBack').onclick=function(){returnAll();show('scan');};
+$('btnPay').onclick=pay;
+$('btnTake').onclick=thanks;
+$('btnHome').onclick=function(){clearTimeout(homeTimer);reset();};
+})();
+</script>
+</body>
+</html>
