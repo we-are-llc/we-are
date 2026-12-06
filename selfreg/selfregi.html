@@ -13,6 +13,9 @@ header{height:64px;background:var(--g);color:#fff;display:flex;align-items:cente
 header .shop{font-size:26px;font-weight:bold;letter-spacing:.05em}
 header .mode{background:#fff;color:var(--g);border-radius:20px;padding:4px 16px;font-size:18px;font-weight:bold}
 #gear{width:44px;height:44px;border:0;background:transparent;color:#fff;font-size:26px;opacity:.6}
+#gear{touch-action:none;-webkit-touch-callout:none;transition:opacity .2s}
+#gear.pressing{opacity:1;animation:gspin 1s linear forwards}
+@keyframes gspin{to{transform:rotate(360deg) scale(1.25)}}
 .screen{display:none;position:absolute;top:64px;left:0;right:0;bottom:0;padding:16px;flex-direction:column}
 .screen.active{display:flex}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weight:bold}
@@ -102,6 +105,9 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
     #camLast.show{transform:none}
     #camLast .thumb{width:36px;height:36px;font-size:24px}
     #camLast .nm2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .camstrip.rest .laser{opacity:0}
+    .camstrip.rest .camguide{border-color:rgba(46,204,113,.9)}
+    .camstrip.rest::after{content:"✓ ちょっと まってね";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);color:#fff;font-weight:bold;font-size:16px;padding:4px 14px;border-radius:999px;pointer-events:none}
     .camsw{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);font-size:20px;padding:0;box-shadow:none}
     </style>
     <div class="camstrip" id="camWrap" style="display:none"><video id="camVideo" playsinline muted autoplay></video><div class="camguide"><div class="laser"></div></div><div id="camMsg"></div><div id="camLast"></div><button class="camsw" id="camSwitch" aria-label="カメラきりかえ">🔄</button></div>
@@ -248,6 +254,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
     <h3>その他</h3>
     <input id="sShop" placeholder="お店の名前">
     <label style="display:block;margin:8px 0;font-size:18px"><input type="checkbox" id="sVoice" style="width:auto"> こえで あんない する</label>
+    <label style="display:block;margin:8px 0;font-size:18px">カメラで よんだ あとの まち時間 <select id="sGap" style="font-size:18px;padding:6px;border-radius:8px"><option value="1">1びょう</option><option value="2">2びょう（ふつう）</option><option value="3">3びょう</option><option value="5">5びょう</option></select></label>
     <div class="row" style="gap:10px;margin-top:10px">
       <button class="btn red" id="sClear">検索キャッシュ削除</button>
       <button class="btn gray" id="sClose">とじる</button>
@@ -370,7 +377,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.9.0 (2026-12-06)';
+var APP_VERSION='v1.9.2 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -825,9 +832,11 @@ function validCode(c){
 function gotCode(c){
   var now=Date.now();
   if(!validCode(c)){dbg('[cam] チェックデジット不一致で無視: '+c);return;}
-  if(c===cam.last){var gone=now-cam.seenT>1500;cam.seenT=now;if(!gone)return;}
-  if(now-cam.lastT<700)return;
+  var gap=(cfg.camGap||2)*1000;
+  if(now-cam.lastT<gap){if(c===cam.last)cam.seenT=now;return;}           /* よんだ あとは しばらく おやすみ */
+  if(c===cam.last){var gone=now-cam.seenT>Math.max(2000,gap);cam.seenT=now;if(!gone)return;}  /* おなじ しょうひんは いちど わくから はずしてから */
   cam.last=c;cam.seenT=now;cam.lastT=now;
+  var wr=$('camWrap');wr.classList.add('rest');clearTimeout(cam.restT);cam.restT=setTimeout(function(){wr.classList.remove('rest');},gap);
   dbg('[cam] よみとり '+c);
   var w=$('camWrap');w.classList.add('hit');setTimeout(function(){w.classList.remove('hit');},350);
   if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
@@ -849,11 +858,20 @@ $('keyOk').onclick=function(){if(keyBuf.length<8){errSnd();return;}$('mKey').cla
 
 /* ---- せってい ---- */
 var pressT=null;
-function openSet(){$('sProxy').value=cfg.proxy||'';$('sYahoo').value=cfg.yahoo||'';$('sShop').value=cfg.shop;$('sVoice').checked=!!cfg.voice;renderReg();$('mSet').classList.add('open');}
-function startPress(e){e.preventDefault();pressT=setTimeout(openSet,1200);}
-function endPress(){clearTimeout(pressT);}
-$('gear').addEventListener('touchstart',startPress);$('gear').addEventListener('mousedown',startPress);
-$('gear').addEventListener('touchend',endPress);$('gear').addEventListener('mouseup',endPress);$('gear').addEventListener('mouseleave',endPress);
+function openSet(){$('sGap').value=String(cfg.camGap||2);$('sProxy').value=cfg.proxy||'';$('sYahoo').value=cfg.yahoo||'';$('sShop').value=cfg.shop;$('sVoice').checked=!!cfg.voice;renderReg();$('mSet').classList.add('open');}
+/* おとなよう：⚙を 1びょう ながおし（くるっと まわって ひらく）／ または 2びょう いないに 5かい タップ */
+var gear=$('gear'),tapN=0,tapT=0;
+function startPress(e){if(e&&e.cancelable)e.preventDefault();clearTimeout(pressT);gear.classList.add('pressing');pressT=setTimeout(function(){gear.classList.remove('pressing');if(navigator.vibrate)try{navigator.vibrate(30);}catch(x){}openSet();},1000);}
+function endPress(){clearTimeout(pressT);gear.classList.remove('pressing');}
+if(window.PointerEvent){
+  gear.addEventListener('pointerdown',function(e){try{gear.setPointerCapture(e.pointerId);}catch(x){}startPress(e);});
+  gear.addEventListener('pointerup',endPress);gear.addEventListener('pointercancel',endPress);
+}else{
+  gear.addEventListener('touchstart',startPress,{passive:false});gear.addEventListener('touchend',endPress);gear.addEventListener('touchcancel',endPress);
+  gear.addEventListener('mousedown',startPress);gear.addEventListener('mouseup',endPress);gear.addEventListener('mouseleave',endPress);
+}
+gear.addEventListener('contextmenu',function(e){e.preventDefault();});
+gear.addEventListener('click',function(){var n=Date.now();if(n-tapT>2000)tapN=0;tapT=n;tapN++;if(tapN>=5){tapN=0;endPress();openSet();}});
 function renderReg(){
   var reg=load('sr_reg',{}),cache=load('sr_cache',{});
   $('regList').innerHTML=Object.keys(reg).map(function(c){var r=reg[c];return '<div><span>'+esc(r.emoji||'')+' '+esc(r.name)+' / '+yen(r.price)+'円<br><span class="small">'+esc(c)+'</span></span><button data-del="'+esc(c)+'">削除</button></div>';}).join('')||'<div class="small">なし</div>';
@@ -878,7 +896,7 @@ $('sTest').onclick=function(){
   fetchTO(base+'/?jan='+code+'&debug',20000).then(function(r){return r.text().then(function(t){out.textContent='HTTP '+r.status+'\n'+t;});})
     .catch(function(e){out.textContent='通信できませんでした: '+e.message+'\n（URLの間違い、またはCORSの設定を確認）';});
 };
-$('sClose').onclick=function(){cfg.proxy=$('sProxy').value.trim();cfg.yahoo=$('sYahoo').value.trim();cfg.shop=$('sShop').value.trim()||'わくわくマート';cfg.voice=$('sVoice').checked;save('sr_cfg',cfg);$('shopName').textContent=cfg.shop;$('mSet').classList.remove('open');};
+$('sClose').onclick=function(){cfg.camGap=+$('sGap').value||2;cfg.proxy=$('sProxy').value.trim();cfg.yahoo=$('sYahoo').value.trim();cfg.shop=$('sShop').value.trim()||'わくわくマート';cfg.voice=$('sVoice').checked;save('sr_cfg',cfg);$('shopName').textContent=cfg.shop;$('mSet').classList.remove('open');};
 $('shopName').textContent=cfg.shop;
 
 /* ---- ボタン ---- */
