@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わくわくマート｜ピッ！で、おかいもの。おうちでセルフレジごっこ</title>
+<meta name="description" content="スマホのカメラでバーコードをピッ！おさいふからお金を出して、おつりをもらう。子ども向けセルフレジごっこWebアプリ「わくわくマート」。無料・登録不要・広告なし。">
+<link rel="canonical" href="https://we-re.net/selfreg/lp.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="わくわくマート">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="わくわくマート｜ピッ！で、おかいもの。">
+<meta property="og:description" content="スマホのカメラでバーコードをピッ！おさいふから払って、おつりをもらう。おうちでできるセルフレジごっこ。無料・登録不要・広告なし。">
+<meta property="og:url" content="https://we-re.net/selfreg/lp.html">
+<meta property="og:image" content="https://we-re.net/selfreg/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12945a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 気軽で明るい、近所のスーパーのチラシ。IDEA: レジとレシート。PICTURE: 実際の画面（スマホ）。
+   COLOUR: アプリと同じ グリーン＋イエロー＋白。TYPE: M PLUS Rounded 1c。LAYOUT: 縦1カラム中心、スマホ優先。 */
+:root{--g:#12945a;--gd:#0b6e42;--gl:#e6f4ec;--y:#ffd23f;--yd:#c9a114;--ink:#1d2b24;--sub:#55665c;--bg:#f6faf7;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;overflow-x:clip}
+a{color:var(--gd)}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance}
+.eyebrow{display:inline-block;background:var(--gl);color:var(--gd);font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:10px}
+section{padding:clamp(44px,8vw,80px) 0}
+.btn{display:inline-flex;align-items:center;gap:10px;justify-content:center;min-height:56px;padding:12px 30px;border-radius:18px;background:var(--g);color:#fff;font-weight:800;font-size:20px;text-decoration:none;box-shadow:0 6px 0 var(--gd);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gd)}
+.btn:focus-visible{outline:4px solid var(--y);outline-offset:3px}
+.btn.y{background:var(--y);color:#4a3800;box-shadow:0 6px 0 var(--yd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<style>
+.top{background:var(--g);color:#fff;box-shadow:0 3px 0 var(--gd)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{font-weight:800;font-size:22px;color:#fff;text-decoration:none;white-space:nowrap}
+.top .pill{background:#fff;color:var(--g);border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+</style>
+<header class="top"><div class="wrap"><a class="logo" href="./lp.html">🛒 わくわくマート</a><span class="pill">セルフレジごっこ</span></div></header>
+
+<!-- ヒーロー -->
+<style>
+.hero{background:var(--g);color:#fff;padding:clamp(36px,7vw,72px) 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:end}
+.hero .tag{display:inline-block;background:var(--y);color:#4a3800;font-weight:800;border-radius:999px;padding:4px 16px;font-size:15px}
+.hero h1{font-size:clamp(42px,9vw,76px);line-height:1.08;margin:16px 0 18px;font-weight:800;text-wrap:balance}
+.hero p.lead{font-size:17px;color:#e6f6ec;margin:0 0 24px;max-width:30em}
+.hero .note{font-size:14px;color:#cdebd9;margin:16px 0 0}
+.hero .rec{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;margin-top:18px}
+.hero-ph{display:flex;justify-content:center;align-items:flex-end;padding-bottom:0}
+.phone{background:#1b211e;border-radius:34px;padding:10px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.phone img{border-radius:26px}
+.hero .phone{width:min(300px,78vw);border-radius:34px 34px 0 0;padding-bottom:0;transform:translateY(6px)}
+.hero .phone img{border-radius:26px 26px 0 0;max-height:520px;object-fit:cover;object-position:top}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{text-align:center}.hero p.lead{margin-inline:auto}}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <div style="padding-bottom:clamp(36px,6vw,72px)">
+      <span class="tag">おうちで セルフレジごっこ</span>
+      <h1>ピッ！で、<br>おかいもの。</h1>
+      <p class="lead">家にある商品のバーコードをスマホのカメラで「ピッ」。おさいふからお金を出して、おつりをもらう。あのセルフレジを、おうちで好きなだけ。</p>
+      <a class="btn y" href="./selfregi.html">🛒 あそんでみる</a>
+      <div><span class="rec">📱 スマホでのご利用がおすすめです</span></div>
+      <p class="note">無料・登録不要・広告なし</p>
+    </div>
+    <div class="hero-ph"><div class="phone"><img src="shot-scan.jpg" width="540" height="1141" alt="読み取り画面。上のカメラにバーコードを写すと、下のおかいものリストに商品が積まれていく"></div></div>
+  </div>
+</section>
+
+<!-- どんなアプリ -->
+<style>
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center;gap:clamp(18px,4vw,48px);margin-top:28px}
+.shot figcaption{text-align:center;margin-top:12px;font-weight:700}
+.shot figcaption small{display:block;font-weight:500;color:var(--sub);font-size:14px}
+.shot{margin:0}
+@media(max-width:760px){
+  .shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:4px 20px 14px;margin-inline:-20px}
+  .shot{flex:0 0 68%;scroll-snap-align:center}
+}
+</style>
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow">どんなアプリ？</span>
+    <h2>スーパーのセルフレジ、ほぼそのまま。</h2>
+    <p>「おかいけいを する」を押して、レジぶくろが要るかを答えたら、あとは商品をピッ。読み取った商品は名前・写真・だいたいの値段つきでリストに積まれていきます。同じ商品をもう一度読むと「同一の商品があります」と教えてくれるところまで、ちゃんとセルフレジです。</p>
+    <div class="shots">
+      <figure class="shot"><div class="phone"><img src="shot-scan.jpg" width="540" height="1141" loading="lazy" alt="カメラで読み取り中の画面"></div><figcaption>① ピッと読む<small>カメラに写すだけ</small></figcaption></figure>
+      <figure class="shot"><div class="phone"><img src="shot-pay.jpg" width="540" height="1141" loading="lazy" alt="おさいふからお金を出す支払い画面"></div><figcaption>② おさいふから払う<small>中身は毎回ちがいます</small></figcaption></figure>
+      <figure class="shot"><div class="phone"><img src="shot-change.jpg" width="540" height="1141" loading="lazy" alt="おつりが硬貨の絵で出てくる画面"></div><figcaption>③ おつりをもらう<small>硬貨とお札の絵で出てきます</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- あそびかた -->
+<style>
+.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 2px 0 #dfe9e3}
+.steps li::before{counter-increment:s;content:counter(s);width:52px;height:52px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--sub);font-size:15px}
+</style>
+<section id="howto" style="background:#fff">
+  <div class="wrap">
+    <span class="eyebrow">あそびかた</span>
+    <h2>5ステップで、お会計。</h2>
+    <ol class="steps">
+      <li><div><b>「おかいけいを する」を押す</b><span>声で「いらっしゃいませ」。ここから始まります。</span></div></li>
+      <li><div><b>レジぶくろ、いる？</b><span>「はい」を選ぶと5えんが足されます。地味にリアル。</span></div></li>
+      <li><div><b>商品をピッ！</b><span>スマホなら最初からカメラが起動。バーコードを枠に写すと「ピッ！」と鳴って明細が増えていきます。</span></div></li>
+      <li><div><b>おさいふから払う</b><span>1万円札〜1円玉までの「手持ち」から、タッチしてトレイに入れます。困ったら「💡 おてほん」。</span></div></li>
+      <li><div><b>おつりを受け取る</b><span>おつりが硬貨とお札の絵で出てきて、「お買い上げありがとうございました」。最初に戻れます。</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- よみとり方法 -->
+<style>
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.way{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 2px 0 #dfe9e3;border-top:6px solid var(--g)}
+.way.main{border-top-color:var(--y);background:#fffbea}
+.way h3{margin:0 0 4px;font-size:19px}
+.way p{margin:0;color:var(--sub);font-size:15px}
+.way .rdr{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 var(--gd)}
+.way .rdr:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media(max-width:600px){.ways{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ways">
+  <div class="wrap">
+    <span class="eyebrow">よみとりかた</span>
+    <h2>おすすめはスマホのカメラ。</h2>
+    <p>いちばん手軽なのはスマホ。画面を開くだけでカメラ読み取りになります。PCで遊ぶなら、USBのバーコードリーダーを使うとより楽しいですよ。</p>
+    <div class="ways">
+      <div class="way main"><h3>📱 スマホのカメラ（おすすめ）</h3><p>読み取り画面の上にカメラが出て、その下で明細がどんどん増えます。初回だけカメラの許可が必要です。</p></div>
+      <div class="way"><h3>🔫 USBバーコードリーダー（PCならこれ）</h3><p>PCで遊ぶなら、バーコードリーダーがあるとぐっと楽しくなります。商品に向けて「ピッ」とやる手ざわりは、やっぱり本物。キーボードとして動くタイプなら、挿すだけで使えます（設定やドライバーは不要）。</p><p style="margin-top:10px"><a class="rdr" href="https://link.amazon/B0g3BITE7" target="_blank" rel="noopener">🛒 たとえばこんなバーコードリーダー（Amazon）→</a></p></div>
+      <div class="way"><h3>🥕 やさいカード</h3><p>バラ売りの野菜や果物にはバーコードがないので、専用カードを印刷できます（設定画面から・A4約3枚）。</p></div>
+      <div class="way"><h3>🔢 番号を入力</h3><p>バーコードの下の数字を手で打ち込んでもOK。数字の練習にもなります。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- おうちのかたへ -->
+<style>
+.parents{background:var(--gl)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:20px;align-items:start}
+.pbox{background:#fff;border-radius:20px;padding:22px 24px}
+.pbox h3{margin:0 0 8px;font-size:20px}
+.pbox ul{margin:0;padding-left:1.2em}
+.pbox li{margin:6px 0}
+.receipt{background:#fff;padding:24px 22px 30px;font-size:15px;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.08);
+  -webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/18px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/18px 100% repeat-x}
+.receipt h3{text-align:center;margin:0 0 4px;font-size:19px}
+.receipt .sub{text-align:center;color:var(--sub);font-size:13px;margin:0 0 14px}
+.rl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;border-bottom:1px dashed #cfd8d3;padding:8px 0}
+.rl b{white-space:nowrap}
+.rl span{color:var(--sub);text-align:right;flex:1 1 11em}
+.receipt .tot{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding-top:10px}
+.fushigi{display:flex;gap:14px;align-items:center;background:#fffbea;border:2px dashed var(--y);border-radius:16px;padding:12px 16px;margin-top:16px}
+.fushigi .ic{font-size:36px;flex:none}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="parents" class="parents">
+  <div class="wrap">
+    <span class="eyebrow">おうちのかたへ</span>
+    <h2>遊びながら、お金の感覚を。</h2>
+    <p>このアプリのねらいは、<b>お金の勘定</b>と<b>おつりのしくみ</b>に、遊びのなかで自然に触れてもらうことです。「足りるかな？」「おつりはいくら？」を何度もくり返すうちに、お金の計算をする力が少しずつ育つといいな、と思って作りました。</p>
+    <div class="pgrid">
+      <div>
+        <div class="pbox">
+          <h3>💰 お金まわりの工夫</h3>
+          <ul>
+            <li>おさいふの中身は毎回ランダム。足りるようにはなっていますが、ぴったり払えるとは限りません。</li>
+            <li>お札で払えばおつりが出る。小銭を足せばおつりがすっきりする。その違いを体験できます。</li>
+            <li>「💡 おてほん」は大人っぽい払い方（193円に203円出して、おつりを10円玉1枚にする…など）を見せてくれます。</li>
+            <li>お金の絵は本物の大きさの比率や色を参考にした「こども銀行券」風のイラストで、「みほん」入りです。</li>
+          </ul>
+        </div>
+        <div class="fushigi"><span class="ic">🧴</span><div><b>見つからない商品は「ふしぎな しょうひん」</b><br><span style="color:var(--sub);font-size:15px">すべての商品がヒットするわけではありません。見つからなかった商品は「ふしぎな しょうひん」として、それらしい値段で計上されます。そういうものとして楽しんでください。</span></div></div>
+      </div>
+      <div class="receipt" aria-label="商品情報の調べ先">
+        <h3>しらべさき レシート</h3>
+        <p class="sub">バーコードを読んだら、この順に探します</p>
+        <div class="rl"><b>Yahoo!ショッピング</b><span>商品検索API（メーカー品・日用品）</span></div>
+        <div class="rl"><b>ダイソーネットストア</b><span>ダイソー商品</span></div>
+        <div class="rl"><b>Open Food Facts</b><span>食品の公開データベース</span></div>
+        <div class="rl"><b>Open Beauty Facts</b><span>化粧品・日用品の公開データベース</span></div>
+        <div class="rl"><b>Open Products Facts</b><span>その他の商品の公開データベース</span></div>
+        <div class="rl"><b>やさいカード</b><span>アプリ内蔵（野菜・果物など40品）</span></div>
+        <div class="tot"><span>みつからない とき</span><span>ふしぎな しょうひん</span></div>
+        <p style="font-size:13px;color:var(--sub);margin:14px 0 0">※ 値段は通販サイトの価格や商品の種類から出した「だいたい」です。実際のお店の値段とは違います。<br>※ 調べるときに送るのはバーコードの番号だけです。名前や写真などの個人情報は送りません。一度見つかった商品は端末に保存され、次からはすぐ表示されます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- よくある質問 -->
+<style>
+.faq details{background:#fff;border-radius:16px;padding:14px 18px;margin-top:10px;box-shadow:0 2px 0 #dfe9e3}
+.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;gap:10px}
+.faq summary::before{content:"Q";color:var(--g);font-weight:800}
+.faq summary::-webkit-details-marker{display:none}
+.faq details p{margin:8px 0 0;color:var(--sub)}
+</style>
+<section id="faq" class="faq" style="background:#fff">
+  <div class="wrap">
+    <span class="eyebrow">よくある質問</span>
+    <h2>ちょっと気になること</h2>
+    <details><summary>お金はかかりますか？</summary><p>かかりません。登録もアプリのインストールも不要で、ブラウザで開くだけです。</p></details>
+    <details><summary>PCでも遊べますか？</summary><p>遊べます。PCならUSBのバーコードリーダーがおすすめで、挿すだけで「ピッ」と読めて楽しさが増します。リーダーがなくても、Webカメラや番号入力でも遊べます。</p></details>
+    <details><summary>カメラが動きません</summary><p>初回にブラウザがカメラの許可を聞いてきます。断ってしまった場合は、アドレスバーの🔒マークからカメラを許可してください。明るい場所で、10〜20cmくらい離して写すと読みやすいです。</p></details>
+    <details><summary>音が出ません／小さいです</summary><p>端末のメディア音量に従います。マナーモードでも音量を上げると鳴ります。</p></details>
+    <details><summary>値段が変です</summary><p>値段はあくまで「だいたい」です。気になる商品は、右上の⚙を長押しした設定画面で名前と値段を登録し直せます。</p></details>
+  </div>
+</section>
+
+<!-- シェア＆ご支援 -->
+<style>
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.share a,.share button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;color:#fff}
+.share .x{background:#111}.share .line{background:#06c755}.share .fb{background:#1877f2}.share .cp{background:#e4ece7;color:var(--ink)}
+.share a:focus-visible,.share button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.support{margin-top:40px;padding:18px 20px;border-radius:18px;border:2px dashed #b9d8c6;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.support p{margin:0;flex:1 1 280px;color:var(--sub);font-size:15px}
+.support a{font-weight:700;white-space:nowrap}
+</style>
+<section id="share">
+  <div class="wrap">
+    <span class="eyebrow">シェア</span>
+    <h2>お店屋さんごっこ好きな子に。</h2>
+    <p>まわりにレジ好きの子がいたら、教えてあげてください。</p>
+    <div class="share">
+      <a class="x" id="shX" href="#" target="_blank" rel="noopener">𝕏 ポスト</a>
+      <a class="line" id="shLine" href="#" target="_blank" rel="noopener">LINE で送る</a>
+      <a class="fb" id="shFb" href="#" target="_blank" rel="noopener">Facebook</a>
+      <button class="cp" id="shCopy" type="button">🔗 リンクをコピー</button>
+    </div>
+    <div class="support">
+      <p>わくわくマートは、本業の合間にこつこつ作っている無料のアプリです。もし気に入ってもらえたら、そっと応援してもらえるとうれしいです。</p>
+      <a href="https://we-re.net/support.html">☕ 応援（御志）はこちら →</a>
+    </div>
+  </div>
+</section>
+
+<!-- しめ -->
+<style>
+.last{background:var(--g);color:#fff;text-align:center}
+.last h2{color:#fff}
+.last p{color:#e6f6ec}
+</style>
+<section class="last">
+  <div class="wrap">
+    <h2>さあ、いらっしゃいませ。</h2>
+    <p>スマホで開いて、まずは冷蔵庫の牛乳からピッ。</p>
+    <a class="btn y" href="./selfregi.html">🛒 あそんでみる</a>
+  </div>
+</section>
+
+<!-- フッター -->
+<style>
+footer{background:#13281d;color:#b8cbbf;font-size:14px;padding:28px 0}
+footer a{color:#e6f4ec}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+</style>
+<footer>
+  <div class="wrap">
+    <div>わくわくマート ／ 開発・運営：<a href="https://we-re.net/">ウィアー合同会社（We are, LLC）</a></div>
+    <div><a href="https://we-re.net/support.html">ご支援（御志）</a></div>
+    <div>© 2026 We are, LLC</div>
+  </div>
+</footer>
+
+<script>
+{
+  const url = 'https://we-re.net/selfreg/lp.html';
+  const text = 'スマホでピッ！おうちでセルフレジごっこができる無料アプリ「わくわくマート」';
+  const e = encodeURIComponent;
+  document.getElementById('shX').href = 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url);
+  document.getElementById('shLine').href = 'https://social-plugins.line.me/lineit/share?url=' + e(url);
+  document.getElementById('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(url);
+  const cp = document.getElementById('shCopy');
+  cp.addEventListener('click', () => {
+    const done = () => { cp.textContent = '✅ コピーしました'; setTimeout(() => { cp.textContent = '🔗 リンクをコピー'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, () => { window.prompt('このURLをコピーしてください', url); });
+    } else { window.prompt('このURLをコピーしてください', url); }
+  });
+}
+</script>
+</body>
+</html>
