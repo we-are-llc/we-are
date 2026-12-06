@@ -141,6 +141,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
 .c50::after,.c5::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#7a4b2a;top:50%;left:50%;margin:-7px 0 0 -7px;box-shadow:inset 0 2px 2px rgba(0,0,0,.4)}
 .tray .c50::after,.tray .c5::after,.chg .c50::after,.chg .c5::after{background:#d9e6de}
 .chg .c50::after,.chg .c5::after{background:#fff8e0}
+.money{display:inline-block;flex:none;line-height:0}
 .pop{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 </style>
@@ -150,10 +151,12 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
     <div class="box"><div class="l">いれた おかね</div><div class="v"><span id="payIn">0</span>えん</div></div>
     <div class="box need" id="restBox"><div class="l" id="restLabel">あと</div><div class="v"><span id="payRest">0</span>えん</div></div>
   </div>
+  <div id="hint" style="display:none;background:#fff8e0;border:3px solid var(--y);border-radius:16px;padding:8px 12px;align-items:center;gap:10px;flex-wrap:wrap"></div>
   <div class="tray" id="tray"></div>
   <div class="wallet" id="wallet"></div>
   <div class="payact">
     <button class="btn gray" id="btnReturn">もどす</button>
+    <button class="btn yellow" id="btnHint">💡 おてほん</button>
     <button class="btn gray" id="btnBack">◀ リストに もどる</button>
     <button class="btn" id="btnPay" disabled>しはらう</button>
   </div>
@@ -249,7 +252,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
 </style>
 <div id="printSheet"></div>
 <!-- 一時的なデバッグログ -->
-<div id="dbg" style="display:none;position:fixed;right:6px;top:70px;width:min(520px,55vw);height:34vh;pointer-events:none;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;z-index:50;border-radius:8px;display:flex;flex-direction:column">
+<div id="dbg" style="display:none;position:fixed;right:6px;top:70px;width:min(520px,55vw);height:34vh;pointer-events:none;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;z-index:50;border-radius:8px;flex-direction:column">
   <div style="display:flex;gap:6px;padding:4px;background:#333;border-radius:8px 8px 0 0;pointer-events:auto">
     <b style="color:#fff;flex:1">DEBUG LOG</b>
     <button id="dbgCopy" style="font-size:13px;padding:4px 10px;border-radius:6px">コピー</button>
@@ -281,7 +284,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.4.0 (2026-12-06)';
+var APP_VERSION='v1.6.0 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -484,26 +487,101 @@ $('items').addEventListener('click',function(e){
 /* ---- おさいふ ---- */
 function makeWallet(t){
   var w={};DENOMS.forEach(function(d){w[d]=0;});
-  COINS.forEach(function(c){w[c]=rnd(0,c===500?1:3);});
-  var sum=function(){var s=0;DENOMS.forEach(function(d){s+=d*w[d];});return s;};
-  while(sum()<t){
-    var gap=t-sum(),r=Math.random();
-    if(gap>5000&&r<0.5)w[10000]++;
-    else if(gap>1500&&r<0.6)w[5000]++;
-    else if(gap>400||r<0.5)w[1000]++;
-    else if(gap>100)w[r<0.75?500:100]++;
-    else w[r<0.6?100:10]++;
-  }
-  if(Math.random()<0.35)w[1000]++;
-  if(Math.random()<0.3)w[100]+=rnd(1,2);
+  /* こぜに：ほんものの さいふ みたいに いろいろ はいっている */
+  w[500]=Math.random()<0.75?rnd(1,2):0;
+  w[100]=rnd(2,6); w[50]=rnd(0,2); w[10]=rnd(2,7); w[5]=rnd(0,2); w[1]=rnd(1,6);
+  /* おさつ：こぜにが なくても はらえる まい数 ＋ よぶん */
+  var thousands=Math.ceil(t/1000)+rnd(0,1);
+  if(t>3000&&Math.random()<0.5){w[5000]=1;thousands=Math.max(0,thousands-5)+rnd(0,1);}
+  w[1000]=Math.max(1,thousands);
+  if(t>6000&&Math.random()<0.4)w[10000]++;
+  else if(Math.random()<0.12)w[10000]=1;
+  var s=0;DENOMS.forEach(function(d){s+=d*w[d];});
+  while(s<t){w[1000]++;s+=1000;}
   return w;
 }
-function moneyHTML(v,cls){
-  if(v>=1000)return '<div class="bill b'+v+' '+(cls||'')+'" data-v="'+v+'"><b>'+yen(v)+'</b><small>えん</small></div>';
-  return '<div class="coin c'+v+' '+(cls||'')+'" data-v="'+v+'">'+v+'</div>';
+/* おつりの まい数（ふつうの レジと おなじ：大きい おかねから） */
+function changePieces(c){var n=0;DENOMS.forEach(function(d){n+=Math.floor(c/d);c%=d;});return n;}
+/* おてほん：だす おかねと もらう おつりの まい数が いちばん すくない だしかた */
+function bestPay(t,w){
+  var best=null,cnt={},ds=DENOMS;
+  (function dfs(i,paid,used){
+    if(i===ds.length){
+      if(paid<t)return;
+      var score=used+changePieces(paid-t),over=paid-t;   /* だす まい数 ＋ おつりの まい数 が すくないほど 自然 */
+      if(!best||score<best.score||(score===best.score&&(over<best.over||(over===best.over&&used<best.used))))
+        best={score:score,over:over,used:used,c:JSON.parse(JSON.stringify(cnt))};
+      return;
+    }
+    var d=ds[i],max=w[d]||0;
+    for(var k=0;k<=max;k++){cnt[d]=k;dfs(i+1,paid+d*k,used+k);}
+    cnt[d]=0;
+  })(0,0,0);
+  return best;
 }
+/* ---- おかねの え（ほんものの 大きさ・色・もようを まねた おもちゃ版。「みほん」入り） ---- */
+var COIN_SPEC={ /* 直径mm, ふち, なか, こい色, もじ色, ギザ */
+  500:[26.5,'#e9d58a','#c9a646','#8a6a14','#6b5413',1],
+  100:[22.6,'#f4f5f6','#b9bdc2','#80858b','#4a4f55',1],
+  50: [21.0,'#f4f5f6','#b9bdc2','#80858b','#4a4f55',1],
+  10: [23.5,'#f2b98c','#b06a35','#7c3f15','#5a2c0b',0],
+  5:  [22.0,'#f3e2a0','#c8a43e','#8a6a14','#6b5413',0],
+  1:  [20.0,'#ffffff','#cfd2d6','#9a9ea3','#6d7177',0]};
+var svgId=0;
+function petals(cx,cy,r,col){var p='';for(var i=0;i<5;i++){var a=(i*72-90)*Math.PI/180;p+='<ellipse cx="'+(cx+Math.cos(a)*r*.55).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*.55).toFixed(1)+'" rx="'+(r*.42).toFixed(1)+'" ry="'+(r*.3).toFixed(1)+'" transform="rotate('+(i*72)+' '+(cx+Math.cos(a)*r*.55).toFixed(1)+' '+(cy+Math.sin(a)*r*.55).toFixed(1)+')" fill="'+col+'"/>';}return p+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.18)+'" fill="'+col+'"/>';}
+function coinSVG(v){
+  var c=COIN_SPEC[v],D=c[0]*2.7,R=50,id='g'+(svgId++),hole=(v===50||v===5),t='';
+  var defs='<defs><radialGradient id="'+id+'" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="'+c[1]+'"/><stop offset=".65" stop-color="'+c[2]+'"/><stop offset="1" stop-color="'+c[3]+'"/></radialGradient></defs>';
+  var body=hole?'<path fill-rule="evenodd" fill="url(#'+id+')" d="M50 2a48 48 0 1 0 .01 0zM50 '+(v===50?39:40)+'a'+(v===50?11:10)+' '+(v===50?11:10)+' 0 1 1 -.01 0z"/>'
+                :'<circle cx="50" cy="50" r="48" fill="url(#'+id+')"/>';
+  t+='<circle cx="50" cy="50" r="48" fill="none" stroke="'+c[3]+'" stroke-width="1.5"/>';
+  t+='<circle cx="50" cy="50" r="42.5" fill="none" stroke="'+c[3]+'" stroke-opacity=".55" stroke-width="1.2"/>';
+  if(c[5]){for(var i=0;i<72;i++){var a=i*5*Math.PI/180;t+='<line x1="'+(50+Math.cos(a)*45.5).toFixed(1)+'" y1="'+(50+Math.sin(a)*45.5).toFixed(1)+'" x2="'+(50+Math.cos(a)*48).toFixed(1)+'" y2="'+(50+Math.sin(a)*48).toFixed(1)+'" stroke="'+c[3]+'" stroke-opacity=".6" stroke-width="1"/>';}}
+  var ink=c[4];
+  if(v===500){t+='<path d="M24 66q26 12 52 0" fill="none" stroke="'+ink+'" stroke-opacity=".5" stroke-width="2"/><path d="M24 34q26-12 52 0" fill="none" stroke="'+ink+'" stroke-opacity=".5" stroke-width="2"/>'+
+    '<text x="50" y="59" text-anchor="middle" font-size="27" font-weight="bold" fill="'+ink+'">500</text>';}
+  else if(v===100){t+=petals(30,30,9,ink+'55')+petals(72,34,8,ink+'55')+petals(50,76,8,ink+'55')+'<text x="50" y="60" text-anchor="middle" font-size="28" font-weight="bold" fill="'+ink+'">100</text>';}
+  else if(v===50){for(var k=0;k<16;k++){var b=k*22.5*Math.PI/180;t+='<ellipse cx="'+(50+Math.cos(b)*20).toFixed(1)+'" cy="'+(50+Math.sin(b)*20).toFixed(1)+'" rx="5.5" ry="2" transform="rotate('+(k*22.5)+' '+(50+Math.cos(b)*20).toFixed(1)+' '+(50+Math.sin(b)*20).toFixed(1)+')" fill="'+ink+'" fill-opacity=".35"/>';}
+    t+='<text x="50" y="31" text-anchor="middle" font-size="15" font-weight="bold" fill="'+ink+'">50</text>';}
+  else if(v===10){t+='<path d="M22 70q-6-20 6-38M78 70q6-20-6-38" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="2"/>';
+    for(var j=0;j<4;j++){t+='<ellipse cx="'+(21+j*1.2)+'" cy="'+(64-j*9)+'" rx="5" ry="2.4" transform="rotate(-50 '+(21+j*1.2)+' '+(64-j*9)+')" fill="'+ink+'" fill-opacity=".5"/><ellipse cx="'+(79-j*1.2)+'" cy="'+(64-j*9)+'" rx="5" ry="2.4" transform="rotate(50 '+(79-j*1.2)+' '+(64-j*9)+')" fill="'+ink+'" fill-opacity=".5"/>';}
+    t+='<text x="50" y="62" text-anchor="middle" font-size="32" font-weight="bold" fill="'+ink+'">10</text>';}
+  else if(v===5){for(var q=0;q<8;q++){t+='<ellipse cx="'+(38+q*0.4)+'" cy="'+(70-q*3.2)+'" rx="2.6" ry="1.4" fill="'+ink+'" fill-opacity=".55"/><ellipse cx="'+(62-q*0.4)+'" cy="'+(70-q*3.2)+'" rx="2.6" ry="1.4" fill="'+ink+'" fill-opacity=".55"/>';}
+    t+='<path d="M20 74h60" stroke="'+ink+'" stroke-opacity=".5" stroke-width="2"/><text x="50" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="'+ink+'">5えん</text>';}
+  else if(v===1){t+='<path d="M50 72V44" stroke="'+ink+'" stroke-width="2.4"/><path d="M50 52q-14-4-16-16q12 0 16 12M50 48q14-6 18-18q-14 2-18 14" fill="'+ink+'" fill-opacity=".45"/>'+
+    '<text x="50" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="'+ink+'">1</text>';}
+  return '<svg width="'+D.toFixed(0)+'" height="'+D.toFixed(0)+'" viewBox="0 0 100 100" style="display:block;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))">'+defs+body+t+'</svg>';
+}
+var BILL_SPEC={ /* 横mm, 色1, 色2, こい色 */
+  1000: [150,'#dfeaf6','#7ea6d4','#1f4f8f'],
+  5000: [156,'#efe4f1','#b78cc6','#5e2f73'],
+  10000:[160,'#efe9dc','#bfa77f','#5b4320']};
+function billSVG(v){
+  var b=BILL_SPEC[v],W=b[0]*0.85,H=76*0.85,id='p'+(svgId++),t='';
+  var defs='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+b[1]+'"/><stop offset=".55" stop-color="'+b[2]+'"/><stop offset="1" stop-color="'+b[1]+'"/></linearGradient>'+
+    '<pattern id="'+id+'w" width="12" height="6" patternUnits="userSpaceOnUse"><path d="M0 3q3-3 6 0t6 0" fill="none" stroke="'+b[3]+'" stroke-opacity=".18" stroke-width=".6"/></pattern></defs>';
+  t+='<rect x="0.5" y="0.5" width="159" height="75" rx="2.5" fill="url(#'+id+')" stroke="'+b[3]+'" stroke-opacity=".5"/>';
+  t+='<rect x="4" y="4" width="152" height="68" rx="2" fill="url(#'+id+'w)" stroke="'+b[3]+'" stroke-opacity=".45" stroke-width=".8"/>';
+  /* すかし の まる（さくら） */
+  t+='<ellipse cx="124" cy="38" rx="19" ry="23" fill="#fff" fill-opacity=".55" stroke="'+b[3]+'" stroke-opacity=".3"/>'+petals(124,38,11,b[3]+'44');
+  /* ホログラム */
+  t+='<rect x="8" y="46" width="15" height="20" rx="3" fill="#e9eef2" stroke="#9aa"/><path d="M10 50l11 12M10 56l8 8M13 48l8 9" stroke="#b5c" stroke-opacity=".4" stroke-width="1.2"/>';
+  /* がくめん */
+  t+='<text x="10" y="26" font-size="20" font-weight="bold" fill="'+b[3]+'" font-family="Arial,sans-serif">'+v+'</text>';
+  t+='<text x="62" y="40" text-anchor="middle" font-size="11" font-weight="bold" fill="'+b[3]+'">こども銀行券</text>';
+  t+='<text x="62" y="56" text-anchor="middle" font-size="13" font-weight="bold" fill="'+b[3]+'">'+yen(v)+'えん</text>';
+  t+='<text x="150" y="70" text-anchor="end" font-size="13" font-weight="bold" fill="'+b[3]+'" font-family="Arial,sans-serif">'+v+'</text>';
+  /* みほん スタンプ */
+  t+='<g transform="rotate(-14 92 22)"><rect x="76" y="12" width="32" height="15" rx="2" fill="none" stroke="#d33" stroke-width="1.6"/><text x="92" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="#d33">みほん</text></g>';
+  return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 160 76" style="display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))">'+defs+t+'</svg>';
+}
+function moneyHTML(v,cls){
+  return '<div class="money '+(v>=1000?'mbill':'mcoin')+' '+(cls||'')+'" data-v="'+v+'">'+(v>=1000?billSVG(v):coinSVG(v))+'</div>';
+}
+
 function goPay(){
   st.wallet=makeWallet(total());st.tray=[];
+  $('hint').style.display='none';
   show('pay');renderPay();
   say('お支払い金額は'+total()+'円です。お金を入れてください');
 }
@@ -620,6 +698,18 @@ $('btnCancel').onclick=function(){
   setTimeout(function(){cancelArm=false;$('btnCancel').textContent='やめる';},3000);
 };
 $('btnReturn').onclick=returnAll;
+$('btnHint').onclick=function(){
+  var all={};DENOMS.forEach(function(d){all[d]=st.wallet[d]+st.tray.filter(function(v){return v===d;}).length;});
+  var b=bestPay(total(),all),h=$('hint');if(!b)return;
+  var parts=[],speech=[],html='<b style="font-size:20px">おてほん：</b>';
+  DENOMS.forEach(function(d){var k=b.c[d]||0;if(!k)return;
+    for(var i=0;i<k;i++)html+=moneyHTML(d,'pop').replace('class="','style="transform:scale(.75);margin:-6px" class="');
+    speech.push(d+'円'+(d>=1000?k+'枚':k+'枚'));});
+  var ch=b.over;
+  html+='<span style="font-size:20px;font-weight:bold;margin-left:8px">→ おつり '+yen(ch)+'えん</span>';
+  h.innerHTML=html;h.style.display='flex';
+  say(speech.join('、')+'を出すと、おつりは'+ch+'円です');
+};
 $('btnBack').onclick=function(){returnAll();show('scan');};
 $('btnPay').onclick=pay;
 $('btnTake').onclick=thanks;
