@@ -89,6 +89,22 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
 </style>
 <section class="screen" id="s-scan">
   <div class="list">
+    <style>
+    .camstrip{position:relative;height:clamp(120px,22vh,210px);background:#000;overflow:hidden;flex:none;border-bottom:4px solid #333;transition:border-color .15s,box-shadow .15s}
+    .camstrip.hit{border-color:#2ecc71;box-shadow:inset 0 0 0 5px #2ecc71}
+    .camstrip video{width:100%;height:100%;object-fit:cover;display:block}
+    .camstrip.front video{transform:scaleX(-1)}
+    .camguide{position:absolute;left:4%;right:4%;top:9%;bottom:9%;border:3px solid rgba(255,255,255,.85);border-radius:10px;pointer-events:none}
+    .laser{position:absolute;left:3%;right:3%;top:50%;height:3px;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:las 1.2s ease-in-out infinite alternate}
+    @keyframes las{from{top:10%}to{top:90%}}
+    #camMsg{position:absolute;left:50px;right:50px;top:6px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none}
+    #camLast{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,255,255,.96);border-radius:10px;padding:4px 10px;font-size:16px;display:flex;gap:8px;align-items:center;transform:translateY(160%);transition:transform .2s;pointer-events:none}
+    #camLast.show{transform:none}
+    #camLast .thumb{width:36px;height:36px;font-size:24px}
+    #camLast .nm2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .camsw{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);font-size:20px;padding:0;box-shadow:none}
+    </style>
+    <div class="camstrip" id="camWrap" style="display:none"><video id="camVideo" playsinline muted autoplay></video><div class="camguide"><div class="laser"></div></div><div id="camMsg"></div><div id="camLast"></div><button class="camsw" id="camSwitch" aria-label="カメラきりかえ">🔄</button></div>
     <h2>おかいもの リスト（<span id="cnt">0</span>てん）</h2>
     <div id="items"></div>
   </div>
@@ -207,31 +223,6 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
   </div>
 </div>
 
-<!-- カメラ よみとり -->
-<style>
-#mCam{background:rgba(0,0,0,.92);flex-direction:column;gap:12px}
-.camwrap{position:relative;width:min(92vw,860px);height:min(56vh,480px);background:#000;border-radius:18px;overflow:hidden;border:6px solid #333;transition:border-color .15s}
-.camwrap.hit{border-color:#2ecc71}
-.camwrap video{width:100%;height:100%;object-fit:cover;display:block}
-.camwrap.front video{transform:scaleX(-1)}
-.camguide{position:absolute;left:5%;right:5%;top:20%;bottom:20%;border:4px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
-.laser{position:absolute;left:3%;right:3%;top:50%;height:3px;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:las 1.4s ease-in-out infinite alternate}
-@keyframes las{from{top:12%}to{top:88%}}
-#camMsg{color:#fff;font-size:22px;text-align:center;min-height:1.4em}
-#camLast{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:6px 14px;min-height:60px;font-size:20px;max-width:92vw}
-#camLast:empty{display:none}
-#camLast .thumb{width:48px;height:48px;font-size:30px}
-</style>
-<div class="modal" id="mCam">
-  <div class="camwrap" id="camWrap"><video id="camVideo" playsinline muted autoplay></video><div class="camguide"><div class="laser"></div></div></div>
-  <div id="camMsg">カメラを じゅんび しています…</div>
-  <div id="camLast"></div>
-  <div class="row" style="gap:14px">
-    <button class="btn gray" id="camSwitch">🔄 カメラ きりかえ</button>
-    <button class="btn" id="camClose">とじる ✕</button>
-  </div>
-</div>
-
 <div class="modal" id="mSet">
   <div class="panel">
     <h3>⚙ おとなよう せってい <span id="verSet" style="font-size:14px;color:#888;font-weight:normal"></span></h3>
@@ -301,6 +292,7 @@ header .shop,header .mode{white-space:nowrap;overflow:hidden;text-overflow:ellip
   #btnCam{font-size:17px}
   #btnCam .ic{font-size:30px}
   #btnCheckout{font-size:20px!important;padding:14px!important}
+  .cam-on #scanMsg{display:none}
   /* しはらい */
   #s-pay{gap:8px}
   .paytop{gap:6px}
@@ -357,6 +349,7 @@ header .shop,header .mode{white-space:nowrap;overflow:hidden;text-overflow:ellip
 <script>
 (function(){
 'use strict';
+var IS_PHONE=(/iPhone|iPod|Android.+Mobile|Mobi/i.test(navigator.userAgent))||((window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width,screen.height)<=600);
 var BILLS=[10000,5000,1000], COINS=[500,100,50,10,5,1], DENOMS=BILLS.concat(COINS);
 var EMOJIS=['🥫','🍬','🧃','🍙','🥛','🍪','🧀','🍫','🥤','🍞','🍮','🧴'];
 var DEMO=[['りんご','🍎',128],['バナナ','🍌',198],['ぎゅうにゅう','🥛',218],['おにぎり','🍙',138],['チョコレート','🍫',108],['プリン','🍮',98],['パン','🍞',158],['ジュース','🧃',128],['アイス','🍦',148],['たまご','🥚',258],['にんじん','🥕',88],['ドーナツ','🍩',120]];
@@ -377,7 +370,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.8.0 (2026-12-06)';
+var APP_VERSION='v1.9.0 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -399,7 +392,7 @@ $('dbgCopy').onclick=function(){var t=dbgLines.join('\n');
 $('dbgHide').onclick=function(){var p=$('dbgOut'),big=p.style.display!=='none';p.style.display=big?'none':'block';$('dbg').style.height=big?'auto':'34vh';this.textContent=big?'大きく':'小さく';};
 if(/[?&]debug/.test(location.search))$('dbg').style.display='flex';
 $('ver').textContent=APP_VERSION;$('verSet').textContent=APP_VERSION;document.title='セルフレジごっこ '+APP_VERSION.split(' ')[0];
-setTimeout(function(){dbg('VERSION: '+APP_VERSION+' / proxy='+(cfg.proxy||'(なし)'));dbg('UA: '+navigator.userAgent);dbg('URL: '+location.href);dbg('fetch:'+(typeof fetch)+' speech:'+(!!window.speechSynthesis));},0);
+setTimeout(function(){dbg('VERSION: '+APP_VERSION+' / proxy='+(cfg.proxy||'(なし)')+' / IS_PHONE='+IS_PHONE);dbg('UA: '+navigator.userAgent);dbg('URL: '+location.href);dbg('fetch:'+(typeof fetch)+' speech:'+(!!window.speechSynthesis));},0);
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -411,7 +404,17 @@ function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 var ac=null;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac;}
 function tone(f,d,type,when,vol){var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=f;var t=a.currentTime+(when||0);g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);}
-function beep(){tone(1850,0.12,'square',0,0.12);}
+/* セルフレジの「ピッ！」：高めで明るい音を 大きめに */
+function beep(){
+  var a=audio();if(!a)return;var t=a.currentTime,comp=a.createDynamicsCompressor();
+  comp.threshold.value=-10;comp.ratio.value=4;comp.connect(a.destination);
+  [[2730,'square',0.20],[2730,'sine',0.55],[5460,'sine',0.10]].forEach(function(x){
+    var o=a.createOscillator(),g=a.createGain();o.type=x[1];o.frequency.value=x[0];
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(x[2],t+0.004);
+    g.gain.setValueAtTime(x[2],t+0.10);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);
+    o.connect(g);g.connect(comp);o.start(t);o.stop(t+0.16);
+  });
+}
 function chime(){tone(1318,0.25,'sine',0,0.2);tone(1046,0.4,'sine',0.22,0.2);}
 function coinSnd(){tone(2600,0.08,'triangle',0,0.15);tone(3400,0.15,'triangle',0.05,0.1);}
 function errSnd(){tone(300,0.25,'sawtooth',0,0.12);}
@@ -422,7 +425,7 @@ function say(t,keep){if(!cfg.voice||!window.speechSynthesis)return;try{if(!keep)
 
 /* ---- がめん ---- */
 var LABEL={start:'セルフレジ',bag:'セルフレジ',scan:'よみとり ちゅう',pay:'おしはらい',change:'おつり',thanks:'ありがとう'};
-function show(name){if(name!=='scan'&&typeof closeCam==='function'&&$('mCam').classList.contains('open'))closeCam();st.screen=name;var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');$('s-'+name).classList.add('active');$('modeLabel').textContent=LABEL[name];}
+function show(name){if(name!=='scan'&&camOpen())stopCamUI();st.screen=name;if(name==='scan'&&cam.want&&!camOpen())setTimeout(openCam,60);var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');$('s-'+name).classList.add('active');$('modeLabel').textContent=LABEL[name];}
 
 function reset(){st.items=[];st.bag=false;st.pending=[];st.tray=[];st.wallet={};cancelArm=false;renderList();$('last').innerHTML='<div class="pic">📦</div><div class="ln">まだ なにも ないよ</div>';show('start');say('いらっしゃいませ');}
 
@@ -558,7 +561,7 @@ function thumbHTML(it){
   return it.img?'<img src="'+esc(it.img)+'" alt="" onerror="this.parentNode.textContent=\''+esc(it.emoji||'📦')+'\'">':esc(it.emoji||'📦');
 }
 function showLast(it){
-  if($('mCam').classList.contains('open'))$('camLast').innerHTML='<div class="thumb">'+thumbHTML(it)+'</div><div>'+esc(it.name)+'</div><b style="white-space:nowrap">'+yen(it.price)+'えん</b>';$('last').innerHTML='<div class="pic">'+thumbHTML(it)+'</div><div class="ln">'+esc(it.name)+'</div><div class="lp">'+yen(it.price)+'えん</div>';}
+  if(camOpen())camToast('<div class="thumb">'+thumbHTML(it)+'</div><div class="nm2">'+esc(it.name)+'</div><b style="white-space:nowrap">'+yen(it.price)+'えん</b>');$('last').innerHTML='<div class="pic">'+thumbHTML(it)+'</div><div class="ln">'+esc(it.name)+'</div><div class="lp">'+yen(it.price)+'えん</div>';}
 function total(){var t=0;st.items.forEach(function(i){t+=i.price*i.qty;});return t;}
 function renderList(flash){
   var cnt=0,real=0;
@@ -739,15 +742,18 @@ document.addEventListener('keydown',function(e){
   if(digit!==null){var now=Date.now();if(now-lastT>300)buf='';buf+=digit;lastT=now;clearTimeout(timer);timer=setTimeout(flush,200);e.preventDefault();}
 });
 
-/* ---- カメラで バーコード よみとり ---- */
-var cam={stream:null,det:null,zx:null,timer:0,last:'',seenT:0,lastT:0,facing:'environment',canvas:null};
+/* ---- カメラで バーコード よみとり（よみとり画面の 上に 横長に うめこみ） ---- */
+var cam={stream:null,det:null,zx:null,timer:0,last:'',seenT:0,lastT:0,facing:'environment',canvas:null,toastT:0,want:IS_PHONE};
 function camMsg(t){$('camMsg').textContent=t;}
-function camOpen(){return $('mCam').classList.contains('open');}
-function openCam(){if(st.screen!=='scan')return;audio();$('camLast').innerHTML='';$('mCam').classList.add('open');startCam();}
-function closeCam(){stopCam();$('mCam').classList.remove('open');}
+function camOpen(){var w=document.getElementById('camWrap');return !!w&&w.style.display!=='none';}
+function camBtn(){$('s-scan').classList.toggle('cam-on',camOpen());$('btnCam').innerHTML=camOpen()?'<span class="ic">⏹</span>カメラ とめる':'<span class="ic">📷</span>カメラ';}
+function openCam(){if(st.screen!=='scan')return;audio();$('camWrap').style.display='block';camBtn();startCam();}
+function stopCamUI(){stopCam();$('camWrap').style.display='none';$('camLast').className='';camBtn();}
+function closeCam(){cam.want=false;stopCamUI();}
+function camToast(html){var l=$('camLast');l.innerHTML=html;l.className='show';clearTimeout(cam.toastT);cam.toastT=setTimeout(function(){l.className='';},2600);}
 function stopCam(){clearTimeout(cam.timer);cam.timer=0;if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop();});cam.stream=null;}var v=$('camVideo');try{v.pause();}catch(e){}v.srcObject=null;}
 function startCam(){
-  stopCam();
+  stopCam();cam.seenT=Date.now();   /* もどってきた ときに うつったままの しょうひんを 2かい よまない */
   if(window.isSecureContext===false){camMsg('カメラは https の ページで だけ つかえます');dbg('[cam] isSecureContext=false');return;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMsg('この ブラウザは カメラに たいおう していません');dbg('[cam] getUserMedia なし');return;}
   camMsg('カメラを じゅんび しています…');
@@ -759,9 +765,9 @@ function startCam(){
     var tr=stream.getVideoTracks()[0];dbg('[cam] '+(tr&&tr.label)+' '+(tr&&tr.getSettings?JSON.stringify(tr.getSettings()):''));
     var pp=v.play();return (pp&&pp.then?pp:Promise.resolve()).then(getDetector);
   })
-  .then(function(kind){if(!kind)return;dbg('[cam] よみとり方式='+kind);camMsg('バーコードを しろい わくの なかに うつしてね');tick();})
+  .then(function(kind){if(!kind)return;dbg('[cam] よみとり方式='+kind);camMsg('バーコードを わくに うつしてね');tick();})
   .catch(function(e){dbg('[cam] エラー '+e.name+': '+e.message);
-    camMsg(e.name==='NotAllowedError'?'カメラの きょかが ひつようです（アドレスバーの 🔒 から きょか してね）':e.name==='NotFoundError'?'カメラが みつかりません':'カメラが つかえませんでした（'+e.name+'）');});
+    camMsg(e.name==='NotAllowedError'?'カメラの きょかが ひつようです（アドレスバーの 🔒 から）':e.name==='NotFoundError'?'カメラが みつかりません':'カメラが つかえませんでした（'+e.name+'）');});
 }
 function getDetector(){
   if(cam.det)return Promise.resolve('BarcodeDetector');
@@ -791,45 +797,46 @@ function loadZX(){
     document.head.appendChild(sc);
   });
 }
+/* 画面に みえている ぶぶん（object-fit:cover で きりとられた はんい）だけを よむ */
+function visibleCrop(v){
+  var vw=v.videoWidth,vh=v.videoHeight,ew=v.clientWidth||vw,eh=v.clientHeight||vh;
+  var k=Math.max(ew/vw,eh/vh),cw=ew/k,ch=eh/k;
+  return {x:(vw-cw)/2+cw*0.03,y:(vh-ch)/2+ch*0.05,w:cw*0.94,h:ch*0.9};
+}
 function tick(){
   if(!cam.stream)return;
   var v=$('camVideo');
   if(v.readyState<2||!v.videoWidth){cam.timer=setTimeout(tick,200);return;}
+  var r=visibleCrop(v),c=cam.canvas||(cam.canvas=document.createElement('canvas')),k=Math.min(1,960/r.w);
+  c.width=Math.max(1,Math.round(r.w*k));c.height=Math.max(1,Math.round(r.h*k));
+  var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var p;
-  if(cam.det){p=cam.det.detect(v).then(function(r){return r.map(function(x){return x.rawValue;});});}
-  else{
-    var c=cam.canvas||(cam.canvas=document.createElement('canvas'));
-    var vw=v.videoWidth,vh=v.videoHeight,sw=vw*0.9,sh=vh*0.6,sx=(vw-sw)/2,sy=(vh-sh)/2,k=Math.min(1,900/sw);
-    c.width=Math.round(sw*k);c.height=Math.round(sh*k);
-    var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
-    var out=[];
-    try{var Z=window.ZXing;out=[cam.zx.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()];}catch(e){}
-    p=Promise.resolve(out);
-  }
+  if(cam.det){p=cam.det.detect(c).then(function(rs){return rs.map(function(x){return x.rawValue;});});}
+  else{var out=[];try{var Z=window.ZXing;out=[cam.zx.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()];}catch(e){}p=Promise.resolve(out);}
   p.then(function(codes){codes.forEach(gotCode);},function(e){dbg('[cam] detect エラー '+e.message);})
-   .then(function(){if(cam.stream)cam.timer=setTimeout(tick,cam.det?120:160);});
+   .then(function(){if(cam.stream)cam.timer=setTimeout(tick,cam.det?100:150);});
 }
 function validCode(c){
   if(!/^\d{8,13}$/.test(c))return false;
-  if(c.length!==13&&c.length!==12)return true;           /* 8けたは ライブラリの けんさ に まかせる */
+  if(c.length!==13&&c.length!==12)return true;
   var d=c.slice(0,-1),s=0;for(var i=0;i<d.length;i++)s+=(+d[d.length-1-i])*(i%2===0?3:1);
   return (10-s%10)%10===+c.slice(-1);
 }
 function gotCode(c){
   var now=Date.now();
   if(!validCode(c)){dbg('[cam] チェックデジット不一致で無視: '+c);return;}
-  if(c===cam.last){var gone=now-cam.seenT>1500;cam.seenT=now;if(!gone)return;}  /* おなじ しょうひんは いちど わくから はずすまで 1かいだけ */
+  if(c===cam.last){var gone=now-cam.seenT>1500;cam.seenT=now;if(!gone)return;}
   if(now-cam.lastT<700)return;
   cam.last=c;cam.seenT=now;cam.lastT=now;
   dbg('[cam] よみとり '+c);
-  var w=$('camWrap');w.classList.add('hit');setTimeout(function(){w.classList.remove('hit');},300);
-  $('camLast').innerHTML='<div>しらべて いるよ… '+c+'</div>';
+  var w=$('camWrap');w.classList.add('hit');setTimeout(function(){w.classList.remove('hit');},350);
+  if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
+  camToast('<div class="nm2">ピッ！ しらべて いるよ…</div>');
   scan(c);
 }
-$('btnCam').onclick=openCam;
-$('camClose').onclick=closeCam;
+$('btnCam').onclick=function(){if(camOpen())closeCam();else{cam.want=true;openCam();}};
 $('camSwitch').onclick=function(){cam.facing=cam.facing==='environment'?'user':'environment';startCam();};
-document.addEventListener('visibilitychange',function(){if(document.hidden&&camOpen())closeCam();});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&camOpen())stopCamUI();else if(!document.hidden&&cam.want&&st.screen==='scan'&&!camOpen())openCam();});
 
 /* ---- ばんごう にゅうりょく ---- */
 var keyBuf='';
