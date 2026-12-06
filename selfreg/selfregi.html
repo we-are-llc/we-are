@@ -97,6 +97,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
     <div class="last" id="last"><div class="pic">📦</div><div class="ln">まだ なにも ないよ</div></div>
     <div class="tot"><span>ごうけい</span><b id="total">0</b><span>えん</span></div>
     <div class="tools">
+      <button class="btn yellow" id="btnCam">📷 カメラ</button>
       <button class="btn yellow" id="btnKey">🔢 ばんごう</button>
       <button class="btn yellow" id="btnDemo">🍎 おためし</button>
       <button class="btn gray" id="btnCancel">やめる</button>
@@ -206,6 +207,31 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
   </div>
 </div>
 
+<!-- カメラ よみとり -->
+<style>
+#mCam{background:rgba(0,0,0,.92);flex-direction:column;gap:12px}
+.camwrap{position:relative;width:min(92vw,860px);height:min(56vh,480px);background:#000;border-radius:18px;overflow:hidden;border:6px solid #333;transition:border-color .15s}
+.camwrap.hit{border-color:#2ecc71}
+.camwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.camwrap.front video{transform:scaleX(-1)}
+.camguide{position:absolute;left:5%;right:5%;top:20%;bottom:20%;border:4px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.laser{position:absolute;left:3%;right:3%;top:50%;height:3px;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:las 1.4s ease-in-out infinite alternate}
+@keyframes las{from{top:12%}to{top:88%}}
+#camMsg{color:#fff;font-size:22px;text-align:center;min-height:1.4em}
+#camLast{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:6px 14px;min-height:60px;font-size:20px;max-width:92vw}
+#camLast:empty{display:none}
+#camLast .thumb{width:48px;height:48px;font-size:30px}
+</style>
+<div class="modal" id="mCam">
+  <div class="camwrap" id="camWrap"><video id="camVideo" playsinline muted autoplay></video><div class="camguide"><div class="laser"></div></div></div>
+  <div id="camMsg">カメラを じゅんび しています…</div>
+  <div id="camLast"></div>
+  <div class="row" style="gap:14px">
+    <button class="btn gray" id="camSwitch">🔄 カメラ きりかえ</button>
+    <button class="btn" id="camClose">とじる ✕</button>
+  </div>
+</div>
+
 <div class="modal" id="mSet">
   <div class="panel">
     <h3>⚙ おとなよう せってい <span id="verSet" style="font-size:14px;color:#888;font-weight:normal"></span></h3>
@@ -284,7 +310,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.6.1 (2026-12-06)';
+var APP_VERSION='v1.7.0 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -329,7 +355,7 @@ function say(t,keep){if(!cfg.voice||!window.speechSynthesis)return;try{if(!keep)
 
 /* ---- がめん ---- */
 var LABEL={start:'セルフレジ',bag:'セルフレジ',scan:'よみとり ちゅう',pay:'おしはらい',change:'おつり',thanks:'ありがとう'};
-function show(name){st.screen=name;var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');$('s-'+name).classList.add('active');$('modeLabel').textContent=LABEL[name];}
+function show(name){if(name!=='scan'&&typeof closeCam==='function'&&$('mCam').classList.contains('open'))closeCam();st.screen=name;var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');$('s-'+name).classList.add('active');$('modeLabel').textContent=LABEL[name];}
 
 function reset(){st.items=[];st.bag=false;st.pending=[];st.tray=[];st.wallet={};cancelArm=false;renderList();$('last').innerHTML='<div class="pic">📦</div><div class="ln">まだ なにも ないよ</div>';show('start');say('いらっしゃいませ');}
 
@@ -464,7 +490,8 @@ function printCards(){
 function thumbHTML(it){
   return it.img?'<img src="'+esc(it.img)+'" alt="" onerror="this.parentNode.textContent=\''+esc(it.emoji||'📦')+'\'">':esc(it.emoji||'📦');
 }
-function showLast(it){$('last').innerHTML='<div class="pic">'+thumbHTML(it)+'</div><div class="ln">'+esc(it.name)+'</div><div class="lp">'+yen(it.price)+'えん</div>';}
+function showLast(it){
+  if($('mCam').classList.contains('open'))$('camLast').innerHTML='<div class="thumb">'+thumbHTML(it)+'</div><div>'+esc(it.name)+'</div><b style="white-space:nowrap">'+yen(it.price)+'えん</b>';$('last').innerHTML='<div class="pic">'+thumbHTML(it)+'</div><div class="ln">'+esc(it.name)+'</div><div class="lp">'+yen(it.price)+'えん</div>';}
 function total(){var t=0;st.items.forEach(function(i){t+=i.price*i.qty;});return t;}
 function renderList(flash){
   var cnt=0,real=0;
@@ -642,6 +669,98 @@ document.addEventListener('keydown',function(e){
   if(k==='Enter'||kc===13||k==='Tab'||kc===9){if(buf){e.preventDefault();flush();}return;}
   if(digit!==null){var now=Date.now();if(now-lastT>300)buf='';buf+=digit;lastT=now;clearTimeout(timer);timer=setTimeout(flush,200);e.preventDefault();}
 });
+
+/* ---- カメラで バーコード よみとり ---- */
+var cam={stream:null,det:null,zx:null,timer:0,last:'',seenT:0,lastT:0,facing:'environment',canvas:null};
+function camMsg(t){$('camMsg').textContent=t;}
+function camOpen(){return $('mCam').classList.contains('open');}
+function openCam(){if(st.screen!=='scan')return;audio();$('camLast').innerHTML='';$('mCam').classList.add('open');startCam();}
+function closeCam(){stopCam();$('mCam').classList.remove('open');}
+function stopCam(){clearTimeout(cam.timer);cam.timer=0;if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop();});cam.stream=null;}var v=$('camVideo');try{v.pause();}catch(e){}v.srcObject=null;}
+function startCam(){
+  stopCam();
+  if(window.isSecureContext===false){camMsg('カメラは https の ページで だけ つかえます');dbg('[cam] isSecureContext=false');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMsg('この ブラウザは カメラに たいおう していません');dbg('[cam] getUserMedia なし');return;}
+  camMsg('カメラを じゅんび しています…');
+  $('camWrap').classList.toggle('front',cam.facing==='user');
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cam.facing},width:{ideal:1280},height:{ideal:720}}})
+  .then(function(stream){
+    if(!camOpen()){stream.getTracks().forEach(function(t){t.stop();});return null;}
+    cam.stream=stream;var v=$('camVideo');v.muted=true;v.setAttribute('playsinline','');v.srcObject=stream;
+    var tr=stream.getVideoTracks()[0];dbg('[cam] '+(tr&&tr.label)+' '+(tr&&tr.getSettings?JSON.stringify(tr.getSettings()):''));
+    var pp=v.play();return (pp&&pp.then?pp:Promise.resolve()).then(getDetector);
+  })
+  .then(function(kind){if(!kind)return;dbg('[cam] よみとり方式='+kind);camMsg('バーコードを しろい わくの なかに うつしてね');tick();})
+  .catch(function(e){dbg('[cam] エラー '+e.name+': '+e.message);
+    camMsg(e.name==='NotAllowedError'?'カメラの きょかが ひつようです（アドレスバーの 🔒 から きょか してね）':e.name==='NotFoundError'?'カメラが みつかりません':'カメラが つかえませんでした（'+e.name+'）');});
+}
+function getDetector(){
+  if(cam.det)return Promise.resolve('BarcodeDetector');
+  if(cam.zx)return Promise.resolve('ZXing');
+  var want=['ean_13','ean_8','upc_a','upc_e'];
+  var p=('BarcodeDetector' in window&&window.BarcodeDetector.getSupportedFormats)?window.BarcodeDetector.getSupportedFormats().catch(function(){return [];}):Promise.resolve([]);
+  return p.then(function(fm){
+    dbg('[cam] BarcodeDetector 対応形式: '+(fm.length?fm.join(','):'なし'));
+    var ok=want.filter(function(f){return fm.indexOf(f)>=0;});
+    if(ok.indexOf('ean_13')>=0){cam.det=new window.BarcodeDetector({formats:ok});return 'BarcodeDetector';}
+    return loadZX().then(function(){
+      var Z=window.ZXing,h=new Map();
+      h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
+      h.set(Z.DecodeHintType.TRY_HARDER,true);
+      cam.zx=new Z.MultiFormatReader();cam.zx.setHints(h);return 'ZXing';
+    });
+  });
+}
+function loadZX(){
+  return new Promise(function(res,rej){
+    if(window.ZXing)return res();
+    camMsg('よみとり プログラムを よみこみ ちゅう…');
+    var sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+    sc.onload=function(){window.ZXing?res():rej(new Error('ZXing が みつかりません'));};
+    sc.onerror=function(){rej(new Error('ZXing の よみこみ失敗（ネット接続を確認）'));};
+    document.head.appendChild(sc);
+  });
+}
+function tick(){
+  if(!cam.stream)return;
+  var v=$('camVideo');
+  if(v.readyState<2||!v.videoWidth){cam.timer=setTimeout(tick,200);return;}
+  var p;
+  if(cam.det){p=cam.det.detect(v).then(function(r){return r.map(function(x){return x.rawValue;});});}
+  else{
+    var c=cam.canvas||(cam.canvas=document.createElement('canvas'));
+    var vw=v.videoWidth,vh=v.videoHeight,sw=vw*0.9,sh=vh*0.6,sx=(vw-sw)/2,sy=(vh-sh)/2,k=Math.min(1,900/sw);
+    c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+    var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+    var out=[];
+    try{var Z=window.ZXing;out=[cam.zx.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()];}catch(e){}
+    p=Promise.resolve(out);
+  }
+  p.then(function(codes){codes.forEach(gotCode);},function(e){dbg('[cam] detect エラー '+e.message);})
+   .then(function(){if(cam.stream)cam.timer=setTimeout(tick,cam.det?120:160);});
+}
+function validCode(c){
+  if(!/^\d{8,13}$/.test(c))return false;
+  if(c.length!==13&&c.length!==12)return true;           /* 8けたは ライブラリの けんさ に まかせる */
+  var d=c.slice(0,-1),s=0;for(var i=0;i<d.length;i++)s+=(+d[d.length-1-i])*(i%2===0?3:1);
+  return (10-s%10)%10===+c.slice(-1);
+}
+function gotCode(c){
+  var now=Date.now();
+  if(!validCode(c)){dbg('[cam] チェックデジット不一致で無視: '+c);return;}
+  if(c===cam.last){var gone=now-cam.seenT>1500;cam.seenT=now;if(!gone)return;}  /* おなじ しょうひんは いちど わくから はずすまで 1かいだけ */
+  if(now-cam.lastT<700)return;
+  cam.last=c;cam.seenT=now;cam.lastT=now;
+  dbg('[cam] よみとり '+c);
+  var w=$('camWrap');w.classList.add('hit');setTimeout(function(){w.classList.remove('hit');},300);
+  $('camLast').innerHTML='<div>しらべて いるよ… '+c+'</div>';
+  scan(c);
+}
+$('btnCam').onclick=openCam;
+$('camClose').onclick=closeCam;
+$('camSwitch').onclick=function(){cam.facing=cam.facing==='environment'?'user':'environment';startCam();};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&camOpen())closeCam();});
 
 /* ---- ばんごう にゅうりょく ---- */
 var keyBuf='';
