@@ -42,6 +42,7 @@ export default {
     const steps = [
       ['yahoo', () => env.YAHOO_APPID ? yahoo(jan, env.YAHOO_APPID) : null],
       ['daiso', () => daiso(jan, log)],
+      ['yahoojp', () => webSearch(jan, yahoojp, log)],
       ['bing', () => webSearch(jan, bing, log)],
       ['ddg', () => webSearch(jan, ddg, log)],
     ];
@@ -54,7 +55,10 @@ export default {
     const body = r && r.name ? { found: true, ...r } : { found: false };
     if (debug) body.log = log;
     const resp = json(body, cors, 200, body.found ? 604800 : 0);
-    if (body.found && !debug) ctx.waitUntil(cache.put(key, resp.clone()));   // 見つからなかった結果は保存しない
+    if (body.found) {                                   // 見つかった結果は7日保存（debugでも保存。見つからなかった結果は保存しない）
+      const save = json({ ...body, log: undefined }, cors, 200, 604800);
+      ctx.waitUntil(cache.put(key, save));
+    }
     return resp;
   },
 };
@@ -84,7 +88,12 @@ async function yahoo(jan, appid) {
 async function daiso(jan, log) {
   for (const host of ['jpbulk.daisonet.com', 'jp.daisonet.com']) {
     try {
-      const r = await fetch('https://' + host + '/products/' + jan + '.json', { headers: { ...HDR, Accept: 'application/json' }, redirect: 'follow' });
+      let r = await fetch('https://' + host + '/products/' + jan + '.json', { headers: { ...HDR, Accept: 'application/json' }, redirect: 'follow' });
+      for (let i = 0; r.status === 429 && i < 3; i++) {   // 混雑で断られたら 1秒→2秒→4秒 待って やりなおす
+        log.push(host + ' 429 → ' + (1 << i) + '秒まって再試行');
+        await new Promise(ok => setTimeout(ok, 1000 * (1 << i)));
+        r = await fetch('https://' + host + '/products/' + jan + '.json?_=' + Date.now(), { headers: { ...HDR, Accept: 'application/json' }, redirect: 'follow' });
+      }
       const txt = await r.text();
       log.push(host + ' ' + r.status + ' ' + txt.slice(0, 60).replace(/\s+/g, ' '));
       if (!r.ok) continue;
@@ -106,7 +115,29 @@ async function bing(jan) {
   const out = [];
   const re = /<li class="b_algo"[\s\S]*?<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<p[^>]*>([\s\S]*?)<\/p>|<\/li>)/g;
   let m;
-  while ((m = re.exec(html)) && out.length < 8) out.push({ url: decode(m[1]), title: strip(m[2]), snip: strip(m[3] || '') });
+  while ((m = re.exec(html)) && out.length < 8) out.push({ url: bingUrl(decode(m[1])), title: strip(m[2]), snip: strip(m[3] || '') });
+  return out;
+}
+function bingUrl(u) {            // https://www.bing.com/ck/a?...&u=a1<base64url>... → 元のURL
+  const m = /[?&]u=a1([^&]+)/.exec(u);
+  if (!m) return u;
+  try { return atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); } catch (e) { return u; }
+}
+/* Yahoo! JAPAN 検索（中身はGoogleの検索結果に近い） */
+async function yahoojp(jan) {
+  const r = await fetch('https://search.yahoo.co.jp/search?p=' + jan + '&ei=UTF-8', { headers: HDR });
+  const html = await r.text();
+  const out = [];
+  const re = /<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,600}?)<\/a>/g;
+  let m;
+  while ((m = re.exec(html)) && out.length < 10) {
+    const u = decode(m[1]);
+    if (/yahoo\.co\.jp|yimg\.jp|yahoo\.com/.test(new URL(u).hostname)) continue;
+    if (!/<h3/i.test(m[2])) continue;
+    const title = strip(m[2].replace(/[\s\S]*?<h3[^>]*>/i, '').replace(/<\/h3>[\s\S]*/i, ''));
+    const snip = strip(html.slice(re.lastIndex, re.lastIndex + 2500)).slice(0, 300);
+    out.push({ url: u, title, snip });
+  }
   return out;
 }
 async function ddg(jan) {
@@ -128,8 +159,9 @@ const SKIP = /jancode\.xyz|janken|barcode|gs1|search|wikipedia|youtube|twitter|x
 
 async function webSearch(jan, engine, log) {
   const all = await engine(jan);
-  const rs = all.filter(x => x.title && !SKIP.test(x.url));
-  log.push(engine.name + ' results ' + all.length + ' / usable ' + rs.length);
+  // バーコード番号が タイトル・説明・URL のどこかに入っている結果だけを使う（無関係なページをひろわない）
+  const rs = all.filter(x => x.title && !SKIP.test(x.url) && (x.title + ' ' + x.snip + ' ' + x.url).replace(/[\s-]/g, '').includes(jan));
+  log.push(engine.name + ' results ' + all.length + ' / JANを含む ' + rs.length + (all[0] ? ' / 1件目: ' + all[0].title.slice(0, 40) : ''));
   if (!rs.length) return null;
   const top = rs[0];
   // なまえ：「商品名 - ショップ名」「商品名｜ショップ名」の前半

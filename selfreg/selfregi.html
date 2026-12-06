@@ -248,7 +248,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:18px;font-weigh
 </style>
 <div id="printSheet"></div>
 <!-- 一時的なデバッグログ -->
-<div id="dbg" style="position:fixed;right:6px;top:70px;width:min(520px,55vw);height:34vh;pointer-events:none;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;z-index:50;border-radius:8px;display:flex;flex-direction:column">
+<div id="dbg" style="display:none;position:fixed;right:6px;top:70px;width:min(520px,55vw);height:34vh;pointer-events:none;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;z-index:50;border-radius:8px;display:flex;flex-direction:column">
   <div style="display:flex;gap:6px;padding:4px;background:#333;border-radius:8px 8px 0 0;pointer-events:auto">
     <b style="color:#fff;flex:1">DEBUG LOG</b>
     <button id="dbgCopy" style="font-size:13px;padding:4px 10px;border-radius:6px">コピー</button>
@@ -280,7 +280,9 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
+var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
+if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
 
 function $(id){return document.getElementById(id);}
 /* ---- デバッグログ（一時的） ---- */
@@ -297,6 +299,7 @@ $('dbgCopy').onclick=function(){var t=dbgLines.join('\n');
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){dbg('(コピーしました)');},function(e){dbg('(コピー失敗 '+e.message+' → ログを長押しで選択してください)');});}
   else dbg('(clipboard API なし → ログを長押しで選択してください)');};
 $('dbgHide').onclick=function(){var p=$('dbgOut'),big=p.style.display!=='none';p.style.display=big?'none':'block';$('dbg').style.height=big?'auto':'34vh';this.textContent=big?'大きく':'小さく';};
+if(/[?&]debug/.test(location.search))$('dbg').style.display='flex';
 setTimeout(function(){dbg('UA: '+navigator.userAgent);dbg('URL: '+location.href);dbg('fetch:'+(typeof fetch)+' speech:'+(!!window.speechSynthesis));},0);
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -372,7 +375,7 @@ function viaYahoo(code){
 function viaProxy(code){
   if(!cfg.proxy){dbg('[proxy] 中継URL未設定 → スキップ');return Promise.resolve(null);}
   var base=cfg.proxy.replace(/\/+$/,'');
-  return fetchTO(base+'/?jan='+encodeURIComponent(code)+'&debug',20000).then(function(r){return readJSON('[proxy]',r);}).then(function(j){
+  return fetchTO(base+'/?jan='+encodeURIComponent(code)+(/[?&]debug/.test(location.search)?'&debug':''),20000).then(function(r){return readJSON('[proxy]',r);}).then(function(j){
     if(j&&j.log)j.log.forEach(function(l){dbg('  [worker] '+l);});
     if(!j||!j.found||!j.name){dbg('[proxy] 見つからず');return null;}
     dbg('[proxy] OK '+j.name+' / '+j.price+'円 / src='+j.source);
