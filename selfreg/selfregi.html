@@ -284,7 +284,7 @@ var PMAP={};PRODUCE.forEach(function(p,i){var c=ean13('2000000'+pad(i+1,5));p.co
 var CAT=[['shampoos',480],['conditioners',480],['body-washes',450],['soaps',180],['toothpastes',248],['toothbrushes',198],['deodorants',398],['cosmetics',880],['skin-care',780],['sunscreens',698],['laundry',398],['detergents',348],['dishwashing',198],['cleaning',298],['tissues',298],['toilet-paper',498],['diapers',1280],['batteries',498],['pet-foods',298],['cat-food',198],['dog-food',398],['waters',100],['teas',150],['coffees',150],['sodas',160],['juices',160],['beverages',150],['instant-noodles',220],['noodles',200],['chocolates',220],['candies',120],['chewing-gum',120],['biscuits',200],['chips',160],['snacks',150],['confectioneries',150],['ice-creams',160],['yogurts',150],['milks',220],['cheeses',350],['dairies',250],['breads',180],['sauces',300],['condiments',300],['seasonings',300],['rices',400],['frozen',300],['beers',250],['alcoholic',280]];
 
 var st={items:[],bag:false,pending:[],wallet:{},tray:[],busy:Promise.resolve(),screen:'start'};
-var APP_VERSION='v1.6.0 (2026-12-06)';
+var APP_VERSION='v1.6.1 (2026-12-06)';
 var DEFAULT_PROXY='https://selfreg.markun58-qp.workers.dev';
 var cfg=load('sr_cfg',{shop:'わくわくマート',voice:true});
 if(!cfg.proxy)cfg.proxy=DEFAULT_PROXY;
@@ -502,14 +502,14 @@ function makeWallet(t){
 }
 /* おつりの まい数（ふつうの レジと おなじ：大きい おかねから） */
 function changePieces(c){var n=0;DENOMS.forEach(function(d){n+=Math.floor(c/d);c%=d;});return n;}
-/* おてほん：だす おかねと もらう おつりの まい数が いちばん すくない だしかた */
+/* おてほん：おつりが すっきり（まい数すくなく）なる 大人の だしかた */
 function bestPay(t,w){
   var best=null,cnt={},ds=DENOMS;
   (function dfs(i,paid,used){
     if(i===ds.length){
       if(paid<t)return;
-      var score=used+changePieces(paid-t),over=paid-t;   /* だす まい数 ＋ おつりの まい数 が すくないほど 自然 */
-      if(!best||score<best.score||(score===best.score&&(over<best.over||(over===best.over&&used<best.used))))
+      var score=used+2*changePieces(paid-t),over=paid-t;   /* おつりが こぜにで ジャラジャラ にならない だしかた（大人の だしかた）を ゆうせん */
+      if(!best||score<best.score||(score===best.score&&(used<best.used||(used===best.used&&over<best.over))))
         best={score:score,over:over,used:used,c:JSON.parse(JSON.stringify(cnt))};
       return;
     }
